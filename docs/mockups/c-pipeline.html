@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Pipeline · Mockup C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = ACC;
+// Show a drag in progress: "Northwind warehouse system" is being moved from
+// Proposal to Negotiation. Totals already reflect the move (spec 2.4).
+const moving = D.deals.find(d => d.name === 'Northwind warehouse system');
+moving.stage = 'Negotiation'; moving.prob = 75; moving.pos = 0.5; moving.dragging = true;
+const T = D.totals();
+
+const card = d => `<article class="card${d.dragging ? ' dragging' : ''}"><div class="name">${d.name}</div><div class="org">${d.org}</div>
+  <div class="meta"><span class="val">${D.money(d.value)}</span><span class="pr">${d.prob}%</span></div>
+  <div class="date"><span>${D.stage(d.stage).open ? 'Closes ' : D.stage(d.stage).key + ' '}${d.close}</span>${d.late ? '<span class="pill late">Late</span>' : ''}</div></article>${d.dragging ? '<div class="slot">Drop here</div>' : ''}`;
+const cols = D.stages.map(st => { const t = D.colTotals(st.key); return `
+  <section class="col">
+    <div class="colhead" style="background:${st.fill};color:${st.ink}">
+      <div class="t1"><span>${st.key}</span><span class="mono">${t.n}</span></div>
+      <div class="t2">${D.money(t.value)}</div>
+      <div class="t3">${st.open ? `Expected ${D.money(t.exp)}` : st.key === 'Won' ? 'Closed and won' : 'Closed and lost'}</div>
+    </div>
+    ${D.inStage(st.key).map(card).join('')}
+    <button class="add">${D.icon('plus', 15)}Add deal</button>
+  </section>`; }).join('');
+
+document.getElementById('app').innerHTML = D.sidebar('Pipeline') + `
+<main>
+  <div class="head">
+    <div><div class="eyebrow" style="font:500 14px Instrument Sans;margin-bottom:8px">Drag a card to change its stage.</div><h1>Pipeline</h1></div>
+    <button class="btn">${D.icon('plus', 16)}Add deal</button>
+  </div>
+  <section class="panel dark sumbar">
+    <div><div class="k">Open deals</div><div class="v">${T.open.n}</div></div>
+    <div><div class="k">Total value</div><div class="v">${D.money(T.open.value)}</div></div>
+    <div><div class="k">Expected revenue</div><div class="v sea">${D.money(T.open.exp)}</div></div>
+  </section>
+  <div class="board">${cols}</div>
+</main>`;
+</script>
+</body>
+</html>

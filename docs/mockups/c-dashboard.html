@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Dashboard · Mockup C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="c.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = ACC, T = D.totals(), f = D.followups, overdue = f.filter(x => x.overdue).length;
+const fun = D.funnel(), fmax = fun[0].value;
+const open = D.stages.filter(s => s.open).map(s => ({ s, t: D.colTotals(s.key) }));
+
+document.getElementById('app').innerHTML = D.sidebar('Dashboard') + `
+<main>
+  <div class="head">
+    <div><div class="eyebrow">Your sales, in one place.</div><h1>Dashboard</h1></div>
+    <div style="display:flex;gap:16px;align-items:center"><span class="muted">${D.today}</span><button class="btn">${D.icon('plus', 16)}Add deal</button></div>
+  </div>
+
+  <div class="top">
+    <section class="panel dark hero">
+      <div class="figs">
+        <div><div class="k">Open pipeline · ${T.open.n} deals</div><div class="v1">${D.money(T.open.value)}</div></div>
+        <div><div class="k">Expected revenue</div><div class="v2">${D.money(T.open.exp)}</div></div>
+      </div>
+      <div>
+        <div class="strip">${open.map(o => `<i style="flex:${o.t.value};background:${o.s.fill}"></i>`).join('')}</div>
+        <div class="legend">${open.map(o => `<span><i class="sw" style="background:${o.s.fill}"></i>${o.s.key} <b>${D.money(o.t.value)}</b></span>`).join('')}</div>
+      </div>
+    </section>
+    <section class="panel tile won">
+      <div class="k">Won, last 12 months</div>
+      <div><div class="big">${D.money(T.won.value)}</div><div class="note">${T.won.n} deals won · Dec so far ${D.money(D.months[11].rev)}</div></div>
+    </section>
+    <section class="panel tile">
+      <div class="k">Follow-ups due</div>
+      <div><div class="big">${f.length}</div><div class="note"><span class="pill late">${overdue} overdue</span><span class="muted">${f.length - overdue} in the next 7 days</span></div></div>
+    </section>
+  </div>
+
+  <div class="row r2">
+    <section class="panel"><div class="ph"><h2>Revenue won</h2><span class="meta">By month, Jan to Dec 2026</span></div>${D.lineChart({ w: 720, h: 260, area: 0.14 })}</section>
+    <section class="panel"><div class="ph"><h2>Deals won</h2><span class="meta">By month</span></div>${D.barChart({ w: 440, h: 260 })}</section>
+  </div>
+
+  <div class="row r3">
+    <section class="panel">
+      <div class="ph"><h2>Sales funnel</h2><span class="meta">Value at each stage or beyond</span></div>
+      <div class="steps">
+        ${fun.map(s => { const st = D.stage(s.stage); const h = 30 + (s.value / fmax) * 140; return `<div class="step"><div class="val">${D.short(s.value)}</div><div class="blk" style="height:${h}px;background:${st.fill};color:${st.ink}">${s.n}</div><div class="nm">${s.stage}</div><div class="pc">${Math.round((s.value / fmax) * 100)}%</div></div>`; }).join('')}
+      </div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Follow-ups</h2><span class="meta">Next 7 days</span></div>
+      ${f.map(x => `<div class="fu"><span class="cb"></span><div><div class="t">${x.text}</div><div class="r">${x.record}</div></div>${x.overdue ? `<span class="pill late">Overdue</span>` : `<span class="pill due">${x.date}</span>`}</div>`).join('')}
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Recent activity</h2></div>
+      ${D.recent.map(r => `<div class="act"><span class="aico ${r.type === 'stage' ? 'stage' : ''}">${D.icon(r.type, 15)}</span><div><div class="t">${r.text}</div><div class="r">${r.record} · <span class="mono">${r.when}</span></div></div></div>`).join('')}
+    </section>
+  </div>
+</main>`;
+</script>
+</body>
+</html>

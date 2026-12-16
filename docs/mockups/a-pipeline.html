@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Pipeline · Mockup A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = ACC, T = D.totals();
+const card = d => `<article class="card"><div class="name">${d.name}</div><div class="org">${d.org}</div>
+  <div class="meta"><span>${D.money(d.value)}</span><span class="muted">${d.prob}%</span></div>
+  <div class="date"><span>${d.close}</span>${d.late ? '<span class="pill late">Late</span>' : ''}</div></article>`;
+const cols = D.stages.map(st => { const t = D.colTotals(st.key); return `
+  <section class="col">
+    <div class="colhead">
+      <div class="top"><span class="pill" style="background:${st.fill};color:${st.ink}">${st.key}</span><span class="count">${t.n} deals</span></div>
+      <div class="coltot"><span>${D.money(t.value)}</span>${st.open ? `<span class="e">Expected ${D.money(t.exp)}</span>` : ''}</div>
+    </div>
+    ${D.inStage(st.key).map(card).join('')}
+    <button class="add">${D.icon('plus', 16)}Add deal</button>
+  </section>`; }).join('');
+
+document.getElementById('app').innerHTML = D.sidebar('Pipeline') + `
+<main>
+  <div class="head">
+    <div><h1>Pipeline</h1><div class="sub">Drag a card to change its stage or its place in a column.</div></div>
+    <button class="btn">${D.icon('plus', 16)}Add deal</button>
+  </div>
+  <section class="panel summary">
+    <div><div class="k">Open deals</div><div class="v">${T.open.n}</div></div>
+    <div><div class="k">Total value</div><div class="v">${D.money(T.open.value)}</div></div>
+    <div><div class="k">Expected revenue</div><div class="v">${D.money(T.open.exp)}</div></div>
+  </section>
+  <div class="board">${cols}</div>
+</main>`;
+</script>
+</body>
+</html>

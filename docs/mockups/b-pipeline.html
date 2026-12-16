@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Pipeline · Mockup B</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="b.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = ACC, T = D.totals();
+const maxCol = Math.max(...D.stages.map(s => D.colTotals(s.key).value));
+const card = d => { const st = D.stage(d.stage);
+  if (!st.open) return `<article class="card closed"><div class="l1"><span>${d.name}</span><span class="mono">${D.money(d.value)}</span></div><div class="l2"><span>${d.org}</span><span class="mono">${d.close.replace(', 2026', '')}</span></div></article>`;
+  return `<article class="card"><div class="l1"><span>${d.name}</span><span class="mono">${D.money(d.value)}</span></div>
+    <div class="l2"><span>${d.org}</span><span class="mono">${d.prob}%</span></div>
+    <div class="l2"><span class="mono">${d.close}</span>${d.late ? '<span class="pill late">Late</span>' : `<span class="mono">${D.money(D.exp(d))} exp.</span>`}</div></article>`; };
+const cols = D.stages.map(st => { const t = D.colTotals(st.key); return `
+  <section class="col">
+    <div class="colhead">
+      <div class="top"><span><span class="dot" style="background:${st.fill}"></span>${st.key}</span><span class="count">${t.n}</span></div>
+      <div class="tot"><b>${D.money(t.value)}</b>${st.open ? `<span>Expected ${D.money(t.exp)}</span>` : `<span>${st.key === 'Won' ? 'Last 12 months' : 'Closed'}</span>`}</div>
+      <div class="meter"><i style="width:${(t.value / maxCol) * 100}%;background:${st.fill}"></i></div>
+    </div>
+    ${D.inStage(st.key).map(card).join('')}
+    <button class="add">${D.icon('plus', 15)}Add deal</button>
+  </section>`; }).join('');
+
+document.getElementById('app').innerHTML = D.sidebar('Pipeline') + `
+<main>
+  <div class="head">
+    <div class="figs">
+      <h1>Pipeline</h1>
+      <div><div class="k">Open deals</div><div class="v">${T.open.n}</div></div>
+      <div><div class="k">Total value</div><div class="v">${D.money(T.open.value)}</div></div>
+      <div><div class="k">Expected revenue</div><div class="v">${D.money(T.open.exp)}</div></div>
+    </div>
+    <div class="tools"><button class="btn">${D.icon('plus', 15)}Add deal</button></div>
+  </div>
+  <div class="board">${cols}</div>
+</main>`;
+</script>
+</body>
+</html>

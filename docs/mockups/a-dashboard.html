@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Accountable · Dashboard · Mockup A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="a.css">
+<script src="data.js"></script>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const D = ACC, T = D.totals(), f = D.followups, overdue = f.filter(x => x.overdue).length;
+const fun = D.funnel(), fmax = fun[0].value;
+const tile = (label, big, note) => `<section class="panel tile"><div class="label">${label}</div><div class="big">${big}</div><div class="note">${note}</div></section>`;
+
+document.getElementById('app').innerHTML = D.sidebar('Dashboard') + `
+<main>
+  <div class="head">
+    <div><h1>Dashboard</h1><div class="sub">${D.today}. Sales for the last 12 months and what's still open.</div></div>
+    <button class="btn">${D.icon('plus', 16)}Add deal</button>
+  </div>
+
+  <div class="tiles">
+    ${tile('Open pipeline', D.money(T.open.value), `${T.open.n} open deals`)}
+    ${tile('Expected revenue', D.money(T.open.exp), 'Value times probability of close')}
+    ${tile('Won, last 12 months', D.money(T.won.value), `${T.won.n} deals won`)}
+    ${tile('Follow-ups due', f.length, `<span class="pill late">${overdue} overdue</span>${f.length - overdue} in the next 7 days`)}
+  </div>
+
+  <div class="row r2">
+    <section class="panel"><div class="ph"><h2>Revenue won</h2><span class="meta">By month, Jan to Dec 2026</span></div>${D.lineChart({ w: 590, h: 250 })}</section>
+    <section class="panel"><div class="ph"><h2>Deals won</h2><span class="meta">By month</span></div>${D.barChart({ w: 410, h: 250 })}</section>
+  </div>
+
+  <div class="row r3">
+    <section class="panel">
+      <div class="ph"><h2>Sales funnel</h2><span class="meta">Value at each stage or beyond. Lost deals left out.</span></div>
+      ${fun.map(s => { const st = D.stage(s.stage); return `<div class="frow"><span class="fname">${s.stage}</span><div class="ftrack"><div class="fbar" style="width:${(s.value / fmax) * 100}%;background:${st.fill};color:${st.ink}">${s.n} deals</div></div><span class="fval mono">${D.money(s.value)}</span></div>`; }).join('')}
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Follow-ups</h2><span class="meta">Overdue and due in the next 7 days</span></div>
+      ${f.map(x => `<div class="fu"><span class="cb"></span><span class="mono small">${x.date}</span><div><div class="t">${x.text}</div><div class="r">${x.record}</div></div><span class="pill ${x.overdue ? 'late' : 'due'}">${x.overdue ? 'Overdue' : 'Due soon'}</span></div>`).join('')}
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="ph"><h2>Recent activity</h2><span class="meta">Latest across all records</span></div>
+    <div class="acts">
+      ${D.recent.map(r => `<div class="act"><span class="aico">${D.icon(r.type, 16)}</span><div><div class="t">${r.text}</div><div class="r">${r.label} · <a>${r.record}</a></div></div><span class="mono small muted">${r.when}</span></div>`).join('')}
+    </div>
+  </section>
+</main>`;
+</script>
+</body>
+</html>

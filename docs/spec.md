@@ -18,6 +18,7 @@ These were the concerns raised for review. The spec follows the choices below.
 | 8 | Five accent colors, six stages | The four open stages take Sea Green, Marigold, Coral and Cerulean in order. Won is Midnight, and Lost is a faint Midnight tint. Raspberry means attention: late deals, overdue follow-ups and deletes. | 3.5 |
 | 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, and Google Chrome for tests. Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
 | 10 | No migrations | The MVP has no migration tool. A schema change during the build means running `npm run seed`. Before real data goes in, a migration tool is added first. | 3.2 |
+| 11 | Visual direction | Mockup C ("Bold"), chosen from three directions: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the reference for the build. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
 
 ## 1. Scope
 
@@ -106,14 +107,13 @@ Every delete asks first. The confirmation names the records affected, with count
 **Add and edit:** a dialog with the fields in 2.1. Errors show under the field. Cancel closes the dialog without saving.
 
 **Dashboard**
-- Four tiles across the top:
-  - Open pipeline: total value of open deals, and how many there are.
-  - Expected revenue: total expected revenue of open deals (R8).
-  - Won, last 12 months: total value of deals won in the last 12 months, and how many.
+- Four headline figures across the top, in three panels:
+  - Hero panel: open pipeline (total value of open deals, and how many there are), and expected revenue of open deals (R8). Below them, a strip of open value split by stage, with a legend giving each open stage's value.
+  - Won, last 12 months: total value of deals won in the last 12 months, how many, and the value won so far this month.
   - Follow-ups due: open follow-ups due today, in the next 7 days, or overdue. When any are overdue, a Raspberry pill shows how many.
 - Line chart: revenue won by month, for the last 12 calendar months, this month included. A month with no wins shows zero.
 - Bar chart: deals won by month, for the same months.
-- Pipeline funnel: five bars, from New to Won, each labeled with its stage and value. A bar's value is the total of Won deals plus open deals at that stage or a later one. Lost deals are left out. The bars narrow as they go down (decision 5).
+- Pipeline funnel: five stepped columns, from New to Won, each labeled with its stage, value, deal count and share of the New value. A column's value is the total of Won deals plus open deals at that stage or a later one. Lost deals are left out. The columns get shorter from left to right (decision 5).
 - Follow-ups: the list behind the tile, oldest first. Each row shows its date, the record it belongs to, its description and a checkbox. Ticking the checkbox marks it done and removes it from the list.
 - Recent activity: the latest 10 entries across all records, stage change entries included, newest first. Each entry links to its record.
 - Months are calendar months by close date, in local time. Dashboard figures refresh after every save.
@@ -134,8 +134,8 @@ Every delete asks first. The confirmation names the records affected, with count
 **Pipeline**
 - A summary panel at the top: number of open deals, their total value and their expected revenue.
 - Six columns, one per stage, in stage order. Each column header shows the stage name, the number of deals and their total value. Open stages also show expected revenue. Won and Lost show the count and value only.
-- A card shows the deal name, organization, value, probability and close date, with a Late pill when the deal is late. Clicking a card opens the deal's page.
-- Drag a card to any column and to any place in it, including the top, the bottom or an empty column. The card moves at once, and so do the totals. The change is then saved. If saving fails, the card goes back to where it was and a message says so.
+- A card shows the deal name, organization, value, probability and date, with a Late pill when the deal is late. The date reads "Closes Jan 8, 2027" for an open deal, and "Won Dec 2, 2026" or "Lost Nov 4, 2026" for a closed one. Clicking a card opens the deal's page.
+- Drag a card to any column and to any place in it, including the top, the bottom or an empty column. While a card is dragged, it tilts slightly and lifts with a shadow, and a Sea Green "Drop here" slot shows where it will land. The card moves at once, and so do the totals. The change is then saved. If saving fails, the card goes back to where it was and a message says so.
 - Keyboard: Space picks a card up, arrow keys move it, Space drops it and Escape cancels.
 - An Add deal button at the bottom of each column opens the add dialog with that column's stage already chosen. The new deal goes to the bottom of that column.
 
@@ -281,22 +281,23 @@ All routes sit under `/api` and use JSON. List routes return every row. The brow
 
 ### 3.5 Visual design
 
-This follows the brand guidelines and takes priority over any general design advice.
+This follows the brand guidelines and takes priority over any general design advice. The chosen direction is mockup C (decision 11): large figures, a Midnight hero panel, and stage colors as solid blocks.
 
 **Type**
-- Instrument Sans for headings and body text. Page titles 28px semibold, section titles 18px semibold, body text 15px, table text 14px, labels 13px.
-- Instrument Serif in one place only: a tagline under the wordmark in the sidebar. Placeholder: "Your sales, in one place." To be confirmed.
-- JetBrains Mono for numbers: money, percentages, counts, and dates in tables. Figures are tabular, so columns line up.
+- Instrument Sans for headings and body text. Page titles 34px bold, section titles 18px semibold, body text 15px, table text 14px, labels 13px.
+- Instrument Serif in one place only: the tagline "Your sales, in one place." above the dashboard's title. Other pages put a plain one-line hint in Instrument Sans above their title, such as "Drag a card to change its stage." on the pipeline.
+- JetBrains Mono for numbers: money, percentages, counts, and dates in tables and on cards. Figures are tabular, so columns line up. Headline figures are large: 52px for open pipeline, 34 to 40px for the other headline figures, 30px in the pipeline summary.
 
 **Color**
-- Page background #F0F4F5. Panels are white, with a 16px radius, no outline and a faint shadow to lift them off the page. Tiles inside a panel are #F0F4F5 with a 12px radius.
+- Page background #F0F4F5. Panels are white, with a 20px radius, no outline and a faint shadow to lift them off the page. Tiles and cards are 14px radius. Buttons are 12px.
 - Text is Midnight #073B4C. Muted text is Midnight at 70%.
-- Sea Green #06D6A0: primary buttons (Midnight text), the active sidebar item, the "Customer" pill, and the revenue line in the chart.
+- Midnight panels: the dashboard hero and the pipeline summary are Midnight fills, with white figures and Sea Mist #CDD8DB labels. Expected revenue on those panels is Sea Green. These are the only dark surfaces, and the MVP stays light mode.
+- Sea Green #06D6A0: primary buttons (Midnight text), the active sidebar item, the Won tile on the dashboard (Midnight text), the "Customer" pill, the revenue line and its flat area fill, and the drop slot on the pipeline.
 - Marigold #FFC145: secondary highlights, such as follow-ups due within 7 days, the Edit button on record pages, and the dot for a missing link.
 - Coral #F78C6B: the Proposal stage.
 - Cerulean #118AB2: information. The deal count bars, the "Qualified" pill, and the focus ring.
 - Raspberry #EF476F, white text: alerts only. Late deals, overdue follow-ups, and the Delete button in a confirmation.
-- Sea Green and Marigold never carry text. They are fills under Midnight text. Sea Mist is not used, since there is no dark mode in the MVP.
+- Sea Green and Marigold carry no small text on light backgrounds. They are fills under Midnight text. On Midnight panels, Sea Green is used only for large figures.
 
 **Stage colors**
 
@@ -309,16 +310,17 @@ This follows the brand guidelines and takes priority over any general design adv
 | Won | Midnight | White |
 | Lost | Midnight at 15% | Midnight |
 
-The same colors are used for stage pills, pipeline column headers and funnel bars.
+The same colors are used for stage pills, pipeline column headers, the hero panel's stage strip and the funnel columns.
 
 **Other pills**
 - Contact status: Lead in Midnight at 12% with Midnight text. Qualified in Cerulean with white text. Customer in Sea Green with Midnight text.
 - Late: Raspberry with white text. Overdue: Raspberry with white text. Due within 7 days: Marigold with Midnight text.
 
 **Charts**
-- Line (revenue won): Sea Green, 3px, with a point per month.
-- Bars (deals won): Cerulean, rounded at the top.
-- Funnel: the stage colors, from New to Won.
+- Line (revenue won): Sea Green, 3px, with a point per month, over a flat Sea Green area fill at 14%.
+- Bars (deals won): Cerulean, rounded at the top, with the count above each bar.
+- Funnel: stepped columns in the stage colors, from New to Won, rounded at the top. The deal count sits inside each column. The value goes above, and the stage name and share go below.
+- Stage strip (hero panel): one bar split into the four open stages, sized by value, with small gaps between them.
 - Gridlines Midnight at 8%. Axis labels in JetBrains Mono, 12px. Tooltips are white panels.
 - The dashboard gets its impact from large figures, clear charts and the stage colors.
 
@@ -342,21 +344,21 @@ The same colors are used for stage pills, pipeline column headers and funnel bar
 
 ### 3.6 Screen layout
 
-- **Sidebar:** a white panel, about 220px wide, with the "Accountable" wordmark and tagline at the top, then five items: Dashboard, Organizations, Contacts, Deals, Pipeline. Each has an icon. The active item is Sea Green. There is no sign-in and no user menu.
-- **Page header:** the page title, a one-line subtitle, and the primary action on the right.
+- **Sidebar:** a narrow white rail, about 80px wide. At the top is the "A" mark, a Midnight square with a Sea Green letter. Below it are five items, each an icon with a short label underneath: Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is a Sea Green block. There is no sign-in and no user menu. The rail doesn't expand or collapse.
+- **Page header:** the tagline or hint line above the page title, as described under Type. The primary action is on the right. On the dashboard, today's date sits beside the action.
 - **Dashboard:**
-  - Row 1: the four tiles.
-  - Row 2: the revenue line chart and the deals bar chart, side by side.
-  - Row 3: the pipeline funnel and the follow-ups list, side by side.
-  - Row 4: recent activity, full width.
-- **Pipeline:** the summary panel, then the six columns. Each column is a white panel, and each card is a #F0F4F5 tile inside it. The board scrolls sideways when it is wider than the screen (decision 7). The sidebar doesn't collapse in the MVP.
-- **Record pages:** two columns on desktop. Details and related records on the left, about 40% wide. The timeline on the right, about 60%.
+  - Row 1: the hero panel (about half the width), then the Won tile, then the Follow-ups tile.
+  - Row 2: the revenue line chart (wider) and the deals bar chart, side by side.
+  - Row 3: the funnel, the follow-ups list and recent activity, side by side. In recent activity, stage change entries have a Midnight icon square with a Sea Green arrow. Other entry types have a light grey square.
+- **Pipeline:** the Midnight summary panel, then the six columns. Each column is a rounded container tinted with Midnight at 6%. At the top of each column is a header block filled with its stage color, showing the stage name, the count, the total value, and "Expected $x" for open stages or "Closed and won" or "Closed and lost" for the others. Under the header are white cards, then a white Add deal button. On a card, the value is 16px mono and the probability sits in a small grey chip. The board scrolls sideways when it is wider than the screen (decision 7).
+- **Record pages:** two columns on desktop. Details and related records on the left, about 40% wide. The timeline on the right, about 60%. They use the same panels, radii and type as the dashboard.
 
 ### 3.7 Build notes
 
 - Dashboard figures are calculated on the server with Core aggregates. The browser's board totals use the same formulas. A test checks that both give the same figures on the sample data.
 - The rules in 2.2 and 2.3 are plain functions in `rules.py`, tested without the HTTP layer.
 - Read the brand guidelines before writing UI code. Read the dataviz guidance before writing chart code.
+- Match the screens to `docs/mockups/c-dashboard.png` and `docs/mockups/c-pipeline.png`. Copy the layout and styling from the mockup HTML, but not its code: the mockups use hand-drawn SVG charts and Google Fonts links, and the app uses Recharts and bundled fonts (3.4).
 
 ## 4. Acceptance
 
