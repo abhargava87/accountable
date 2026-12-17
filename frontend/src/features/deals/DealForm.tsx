@@ -1,0 +1,192 @@
+// Add or edit a deal (spec 2.1, 2.2). The stage rules are applied here as the user types (R1, R3, R4), and
+// the server applies them again on save. Mounted only while open.
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { useContacts, useCreateDeal, useOrganizations, useStages, useUpdateDeal, type DealInput } from '../../api/queries';
+import type { Deal, StageInfo, StageKey } from '../../api/types';
+import { Dialog } from '../../components/Dialog';
+import { Field } from '../../components/Field';
+import { FormFooter } from '../../components/FormFooter';
+import { Select, type SelectOption } from '../../components/Select';
+import { isOpenStage, REOPEN_DAYS } from '../../lib/deals';
+import { addDaysIso, todayIso } from '../../lib/format';
+import { applyServerErrors } from '../../lib/forms';
+import { isBlank, isRealIsoDate, MESSAGES, parseDollars, parsePercent } from '../../lib/validation';
+
+interface Values {
+  name: string;
+  organization_id: string;
+  main_contact_id: string;
+  stage: StageKey;
+  value: string;
+  probability: string;
+  close_date: string;
+}
+
+interface DealFormProps {
+  onClose: () => void;
+  // Null when adding.
+  deal: Deal | null;
+  // The stage a new deal starts in, when it was added from a pipeline column.
+  initialStage?: StageKey;
+  today?: string;
+}
+
+export function DealForm({ onClose, deal, initialStage = 'new', today = todayIso() }: DealFormProps) {
+  const editing = deal !== null;
+  const stages = useStages().data;
+  const organizations = useOrganizations().data ?? [];
+  const contacts = useContacts().data ?? [];
+  const create = useCreateDeal();
+  const update = useUpdateDeal(deal?.id ?? 0);
+  // Once the user types a probability, a stage change leaves it alone (R1).
+  const [probabilityTyped, setProbabilityTyped] = useState(false);
+
+  const startStage: StageKey = deal?.stage ?? initialStage;
+  const {
+    register,
+    handleSubmit,
+    setError,
+    setValue,
+    getValues,
+    watch,
+    control,
+    formState: { errors },
+  } = useForm<Values>({
+    defaultValues: {
+      name: deal?.name ?? '',
+      organization_id: deal?.organization ? String(deal.organization.id) : '',
+      main_contact_id: deal?.main_contact ? String(deal.main_contact.id) : '',
+      stage: startStage,
+      value: deal ? String(deal.value) : '',
+      probability: deal ? String(deal.probability) : String(usualProbability(stages, startStage) ?? ''),
+      close_date: deal ? deal.close_date : addDaysIso(today, REOPEN_DAYS),
+    },
+  });
+
+  const stage = watch('stage');
+  const closed = !isOpenStage(stage);
+
+  // A closed deal's date is the day it was won or lost: the saved date if the stage is unchanged, else today (R3).
+  const closedDate = deal && stage === deal.stage ? deal.close_date : today;
+
+  function changeStage(next: StageKey) {
+    const current = getValues('stage');
+    setValue('stage', next);
+    if (!probabilityTyped) {
+      const usual = usualProbability(stages, next);
+      if (usual !== undefined) setValue('probability', String(usual));
+    }
+    // Reopening a won or lost deal sets the close date 30 days out, unless the user types another (R4).
+    if (isOpenStage(next) && !isOpenStage(current)) setValue('close_date', addDaysIso(today, REOPEN_DAYS));
+  }
+
+  const organizationOptions: SelectOption[] = organizations.map((organization) => ({ value: String(organization.id), label: organization.name }));
+  const contactOptions: SelectOption[] = contacts.map((contact) => ({ value: String(contact.id), label: contact.name }));
+  const stageOptions: SelectOption[] = (stages ?? []).map((info) => ({ value: info.key, label: info.label }));
+
+  const submit = handleSubmit(async (values) => {
+    const open = isOpenStage(values.stage);
+    const body: DealInput = {
+      name: values.name.trim(),
+      organization_id: Number(values.organization_id),
+      main_contact_id: Number(values.main_contact_id),
+      stage: values.stage,
+      value: parseDollars(values.value) as number,
+      probability: parsePercent(values.probability) as number,
+      // A closed deal's date is set by the server, so it's only sent when the deal is open, or when adding one.
+      ...(open ? { close_date: values.close_date } : editing ? {} : { close_date: null }),
+    };
+    try {
+      if (editing) await update.mutateAsync(body);
+      else await create.mutateAsync(body);
+      onClose();
+    } catch (error) {
+      const root = applyServerErrors(error, setError);
+      if (root) setError('root', { message: root });
+    }
+  });
+
+  return (
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={editing ? 'Edit deal' : 'Add deal'}>
+      <form onSubmit={submit} noValidate>
+        {errors.root ? (
+          <p className="field-error form-root-error" role="alert">
+            {errors.root.message}
+          </p>
+        ) : null}
+        <Field label="Name" error={errors.name?.message}>
+          <input type="text" {...register('name', { validate: (value) => !isBlank(value) || MESSAGES.name })} />
+        </Field>
+        <div className="form-row">
+          <Controller
+            name="organization_id"
+            control={control}
+            rules={{ validate: (value) => value !== '' || MESSAGES.organization }}
+            render={({ field }) => (
+              <Field label="Organization" error={errors.organization_id?.message}>
+                <Select value={field.value} onValueChange={field.onChange} options={organizationOptions} placeholder="Choose an organization" />
+              </Field>
+            )}
+          />
+          <Controller
+            name="main_contact_id"
+            control={control}
+            rules={{ validate: (value) => value !== '' || MESSAGES.mainContact }}
+            render={({ field }) => (
+              <Field label="Main contact" error={errors.main_contact_id?.message}>
+                <Select value={field.value} onValueChange={field.onChange} options={contactOptions} placeholder="Choose a main contact" />
+              </Field>
+            )}
+          />
+        </div>
+        <div className="form-row">
+          <Controller
+            name="stage"
+            control={control}
+            render={({ field }) => (
+              <Field label="Stage" error={errors.stage?.message}>
+                <Select value={field.value} onValueChange={(value) => changeStage(value as StageKey)} options={stageOptions} />
+              </Field>
+            )}
+          />
+          <Field label="Value" error={errors.value?.message} hint="Whole dollars.">
+            <input type="text" inputMode="numeric" {...register('value', { validate: (value) => parseDollars(value) !== null || MESSAGES.dollars })} />
+          </Field>
+        </div>
+        <div className="form-row">
+          <Field label="Probability" error={errors.probability?.message} hint="A whole percent, from 0 to 100.">
+            <input
+              type="text"
+              inputMode="numeric"
+              {...register('probability', {
+                onChange: () => setProbabilityTyped(true),
+                validate: (value) => parsePercent(value) !== null || MESSAGES.percent,
+              })}
+            />
+          </Field>
+          {closed ? (
+            <Field label="Close date" hint="Set to the day the deal was won or lost.">
+              <input type="date" readOnly value={closedDate} />
+            </Field>
+          ) : (
+            <Field label="Close date" error={errors.close_date?.message} hint="The date you expect the deal to close.">
+              <input
+                type="date"
+                {...register('close_date', {
+                  validate: (value) => (!value ? MESSAGES.closeDate : isRealIsoDate(value) || MESSAGES.date),
+                })}
+              />
+            </Field>
+          )}
+        </div>
+        <FormFooter onCancel={onClose} submitLabel={editing ? 'Save' : 'Add deal'} pending={create.isPending || update.isPending} />
+      </form>
+    </Dialog>
+  );
+}
+
+// The usual probability of a stage, from the server's stage list (R1). Undefined until the list has loaded.
+function usualProbability(stages: StageInfo[] | undefined, stage: StageKey): number | undefined {
+  return stages?.find((info) => info.key === stage)?.probability;
+}

@@ -1,0 +1,36 @@
+import path from 'node:path';
+import { defineConfig } from '@playwright/test';
+
+const repo = path.resolve(__dirname, '..');
+const backendPort = 8001;
+const frontendPort = 5174;
+
+// The tests run their own backend and frontend, on their own port and database file.
+export default defineConfig({
+  testDir: __dirname,
+  testMatch: '*.spec.ts',
+  workers: 1,
+  fullyParallel: false,
+  reporter: 'list',
+  use: {
+    baseURL: `http://localhost:${frontendPort}`,
+    channel: 'chrome',
+    trace: 'retain-on-failure',
+  },
+  webServer: [
+    {
+      command: `uv run uvicorn backend.main:app --port ${backendPort}`,
+      cwd: repo,
+      url: `http://localhost:${backendPort}/api/health`,
+      reuseExistingServer: false,
+      env: { ACCOUNTABLE_DB_PATH: 'data/test.db' },
+    },
+    {
+      command: `npm run dev --workspace frontend -- --port ${frontendPort} --strictPort`,
+      cwd: repo,
+      url: `http://localhost:${frontendPort}`,
+      reuseExistingServer: false,
+      env: { ACCOUNTABLE_API_TARGET: `http://127.0.0.1:${backendPort}` },
+    },
+  ],
+});
