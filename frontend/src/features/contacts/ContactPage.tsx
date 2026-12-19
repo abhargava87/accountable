@@ -91,7 +91,7 @@ export function ContactPage() {
                         <StagePill stage={deal.stage} />
                       </td>
                       <td className="num">{money(deal.value)}</td>
-                      <td>{formatDate(deal.close_date)}</td>
+                      <td className="num">{formatDate(deal.close_date)}</td>
                     </tr>
                   ))}
                 </tbody>

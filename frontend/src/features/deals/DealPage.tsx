@@ -80,7 +80,7 @@ export function DealPage() {
               <dd className="num">{percent(data.probability)}</dd>
               <dt>Close date</dt>
               <dd>
-                {data.close_date ? formatDate(data.close_date) : <NotSet />}
+                {data.close_date ? <span className="num">{formatDate(data.close_date)}</span> : <NotSet />}
                 {isLate(data, today) ? <Pill tone="late" className="late-tag">Late</Pill> : null}
               </dd>
             </dl>

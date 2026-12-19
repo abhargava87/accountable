@@ -26,7 +26,9 @@ export default defineConfig({
       env: { ACCOUNTABLE_DB_PATH: 'data/test.db' },
     },
     {
-      command: `npm run dev --workspace frontend -- --port ${frontendPort} --strictPort`,
+      // --bypass-lock: Vite refuses a second dev server for the project while `npm run dev` is running.
+      // This one has its own port, backend and database, so the lock isn't needed.
+      command: `npm run dev --workspace frontend -- --port ${frontendPort} --strictPort --bypass-lock`,
       cwd: repo,
       url: `http://localhost:${frontendPort}`,
       reuseExistingServer: false,

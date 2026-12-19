@@ -112,6 +112,7 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   gap: 5px;
+  /* Wider than the rail's content, so "Organizations" (72px at 11px) fits inside the active block. */
   margin: 0 -6px;
   padding: 10px 2px;
   border-radius: 14px;
@@ -1051,13 +1052,13 @@ button:disabled {
   color: var(--color-sea);
 }
 
-/* The stage strip: one bar, sized by value, with 2px surface gaps. Empty when no open deal has a value. */
+/* The stage strip: one bar, sized by value, with 3px surface gaps (mockup C). Empty when no open deal has a value. */
 .strip {
   display: flex;
   height: 14px;
   border-radius: 7px;
   overflow: hidden;
-  gap: 2px;
+  gap: 3px;
 }
 
 .strip:empty {
@@ -1289,7 +1290,11 @@ button:disabled {
   margin-top: 2px;
 }
 
-/* The record name may wrap; the date stays on one line */
+/* The record name may wrap; the date stays on one line. The name is regular weight, as in mockup C. */
+.act-meta .record-link {
+  font-weight: 400;
+}
+
 .act-meta .mono {
   white-space: nowrap;
 }

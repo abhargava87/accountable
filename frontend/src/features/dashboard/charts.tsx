@@ -60,8 +60,8 @@ export function RevenueChart({ months }: { months: Month[] }) {
           strokeWidth={3}
           fill={CHART.sea}
           fillOpacity={0.14}
-          dot={{ r: 4, fill: CHART.sea, stroke: CHART.white, strokeWidth: 2 }}
-          activeDot={{ r: 6, fill: CHART.sea, stroke: CHART.white, strokeWidth: 2 }}
+          dot={{ r: 4, fill: CHART.white, stroke: CHART.sea, strokeWidth: 2.5 }}
+          activeDot={{ r: 6, fill: CHART.white, stroke: CHART.sea, strokeWidth: 2.5 }}
           isAnimationActive={false}
         />
       </AreaChart>

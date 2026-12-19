@@ -162,6 +162,16 @@ test('Add deal in a column starts the deal in that stage, at the bottom', async 
   await expect(cards(page, 'Negotiation').last()).toContainText('Fabrikam renewal');
 });
 
+test('the Add deal button in the header starts a deal in New', async ({ page }) => {
+  await page.goto('/pipeline');
+  // Scoped to the header: each column has its own Add deal button.
+  await page.locator('.page-actions').getByRole('button', { name: 'Add deal' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Add deal' });
+  await expect(dialog.getByRole('combobox', { name: 'Stage' })).toHaveText('New');
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(dialog).toBeHidden();
+});
+
 test('late cards show the Late pill, and a stage change appears on the deal timeline', async ({ page }) => {
   await page.goto('/pipeline');
   await expect(cardNamed(page, 'Summit onboarding pilot')).toContainText('Late');

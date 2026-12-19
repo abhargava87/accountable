@@ -65,7 +65,7 @@ export function DealsPage() {
       header: 'Close date',
       cell: ({ row }) => (
         <>
-          {formatDate(row.original.close_date)}
+          <span className="num">{formatDate(row.original.close_date)}</span>
           {isLate(row.original, today) ? <Pill tone="late" className="late-tag">Late</Pill> : null}
         </>
       ),
