@@ -1,0 +1,31 @@
+# Git hooks, run by lefthook. `npm install` installs them (see the prepare script).
+# The pre-commit hook formats the staged files, then runs lint, types and gitleaks. It skips the tests to stay quick.
+# `npm run check` runs everything, tests included.
+# doublestar makes `**` match zero folders, so backend/**/*.py also matches backend/x.py.
+glob_matcher: doublestar
+pre-commit:
+  jobs:
+    - group:
+        piped: true
+        jobs:
+          - name: format-frontend
+            glob: "{frontend/src/**/*.{ts,tsx,css},frontend/*.{ts,html},e2e/**/*.ts,scripts/**/*.mjs,*.mjs}"
+            run: npx prettier --write {staged_files}
+            stage_fixed: true
+          - name: format-backend
+            glob: "backend/**/*.py"
+            run: uv run ruff format {staged_files}
+            stage_fixed: true
+    - group:
+        parallel: true
+        jobs:
+          - name: lint-frontend
+            run: npm run check:lint:frontend
+          - name: lint-backend
+            run: npm run check:lint:backend
+          - name: types-frontend
+            run: npm run check:types:frontend
+          - name: types-backend
+            run: npm run check:types:backend
+          - name: gitleaks
+            run: gitleaks git --staged --redact --no-banner --exit-code 1 .
