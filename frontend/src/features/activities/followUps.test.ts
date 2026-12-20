@@ -9,7 +9,10 @@ describe('followUpState', () => {
   });
 
   it('is done once marked done, whatever the date', () => {
-    expect(followUpState({ follow_up_date: '2026-12-10', done: true }, TODAY)).toEqual({ kind: 'done', date: '2026-12-10' });
+    expect(followUpState({ follow_up_date: '2026-12-10', done: true }, TODAY)).toEqual({
+      kind: 'done',
+      date: '2026-12-10',
+    });
   });
 
   it('is overdue when past and not done', () => {

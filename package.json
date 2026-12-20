@@ -7,14 +7,37 @@
   "scripts": {
     "dev": "node scripts/dev.mjs",
     "seed": "node scripts/seed.mjs",
-    "test": "node scripts/test.mjs test:unit:frontend test:unit:backend test:api test:e2e",
-    "test:unit": "node scripts/test.mjs test:unit:frontend test:unit:backend",
+    "format": "prettier --write \"frontend/src/**/*.{ts,tsx,css}\" \"frontend/*.{ts,html}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.mjs\" && uv run ruff format backend",
+    "check": "node scripts/run-all.mjs check:format:frontend check:format:backend check:lint:frontend check:lint:backend check:types:frontend check:types:backend check:secrets:files check:secrets:history test",
+    "check:quick": "node scripts/run-all.mjs check:format:frontend check:format:backend check:lint:frontend check:lint:backend check:types:frontend check:types:backend check:secrets:files check:secrets:history test:unit",
+    "check:format:frontend": "prettier --check \"frontend/src/**/*.{ts,tsx,css}\" \"frontend/*.{ts,html}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.mjs\"",
+    "check:format:backend": "uv run ruff format --check backend",
+    "check:lint:frontend": "eslint frontend e2e scripts eslint.config.mjs",
+    "check:lint:backend": "uv run ruff check backend",
+    "check:types:frontend": "npm run typecheck --workspace frontend",
+    "check:types:backend": "uv run ty check backend",
+    "check:secrets:files": "gitleaks dir --no-banner --redact --exit-code 1 .",
+    "check:secrets:history": "gitleaks git --no-banner --redact --exit-code 1 .",
+    "test": "node scripts/run-all.mjs test:unit:frontend test:backend test:e2e",
+    "test:unit": "node scripts/run-all.mjs test:unit:frontend test:backend",
     "test:unit:frontend": "npm run test --workspace frontend",
-    "test:unit:backend": "uv run pytest -m \"not api\"",
-    "test:api": "uv run pytest -m api",
+    "test:backend": "uv run pytest --cov",
     "test:e2e": "playwright test -c e2e/playwright.config.ts"
   },
   "devDependencies": {
-    "@playwright/test": "^1.66.0"
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
+  },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    }
   }
 }

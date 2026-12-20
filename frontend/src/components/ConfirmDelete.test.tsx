@@ -5,7 +5,10 @@ import { ConfirmDelete, deleteDescription } from './ConfirmDelete';
 
 const CANT_UNDO = "This can't be undone.";
 
-function renderConfirm(props: Partial<Parameters<typeof ConfirmDelete>[0]> & Pick<Parameters<typeof ConfirmDelete>[0], 'kind' | 'name' | 'counts'>) {
+function renderConfirm(
+  props: Partial<Parameters<typeof ConfirmDelete>[0]> &
+    Pick<Parameters<typeof ConfirmDelete>[0], 'kind' | 'name' | 'counts'>,
+) {
   const onConfirm = vi.fn();
   const onOpenChange = vi.fn();
   render(<ConfirmDelete open onOpenChange={onOpenChange} pending={false} onConfirm={onConfirm} {...props} />);
@@ -20,7 +23,9 @@ describe('the text of the delete confirmation', () => {
   });
 
   it('uses the singular when one record stays', () => {
-    expect(deleteDescription('organization', { contacts: 1, deals: 0 })).toBe(`Its 1 contact stays, but it loses its organization. ${CANT_UNDO}`);
+    expect(deleteDescription('organization', { contacts: 1, deals: 0 })).toBe(
+      `Its 1 contact stays, but it loses its organization. ${CANT_UNDO}`,
+    );
   });
 
   it('says only that it cannot be undone when nothing is linked', () => {
@@ -34,7 +39,9 @@ describe('the text of the delete confirmation', () => {
   });
 
   it('names the timeline entries of a deal', () => {
-    expect(deleteDescription('deal', { activities: 1 })).toBe(`The 1 timeline entry on this deal is deleted too. ${CANT_UNDO}`);
+    expect(deleteDescription('deal', { activities: 1 })).toBe(
+      `The 1 timeline entry on this deal is deleted too. ${CANT_UNDO}`,
+    );
   });
 
   it('asks about an activity with no counts', () => {
@@ -51,7 +58,11 @@ describe('ConfirmDelete', () => {
 
   it('Cancel closes the dialog and deletes nothing', async () => {
     const user = userEvent.setup();
-    const { onConfirm, onOpenChange } = renderConfirm({ kind: 'deal', name: 'Line upgrade', counts: { activities: 0 } });
+    const { onConfirm, onOpenChange } = renderConfirm({
+      kind: 'deal',
+      name: 'Line upgrade',
+      counts: { activities: 0 },
+    });
     await user.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onConfirm).not.toHaveBeenCalled();

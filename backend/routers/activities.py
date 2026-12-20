@@ -23,9 +23,15 @@ def _get(conn, activity_id: int) -> dict:
 def create_activity_route(body: ActivityIn) -> dict:
     values = body.model_dump()
     with get_engine().begin() as conn:
-        if values["contact_id"] is not None and conn.execute(select(contacts.c.id).where(contacts.c.id == values["contact_id"])).first() is None:
+        if (
+            values["contact_id"] is not None
+            and conn.execute(select(contacts.c.id).where(contacts.c.id == values["contact_id"])).first() is None
+        ):
             raise field_error("contact_id", "Choose a contact.")
-        if values["deal_id"] is not None and conn.execute(select(deals.c.id).where(deals.c.id == values["deal_id"])).first() is None:
+        if (
+            values["deal_id"] is not None
+            and conn.execute(select(deals.c.id).where(deals.c.id == values["deal_id"])).first() is None
+        ):
             raise field_error("deal_id", "Choose a deal.")
         new_id = create_activity(conn, values, clock.now())
         return activity_out(_get(conn, new_id))

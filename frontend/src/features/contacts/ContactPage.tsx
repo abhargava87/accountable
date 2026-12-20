@@ -46,7 +46,15 @@ export function ContactPage() {
                 <StatusPill status={data.status} />
               </dd>
               <dt>Email</dt>
-              <dd>{data.email ? <a className="record-link" href={`mailto:${data.email}`}>{data.email}</a> : <NotSet />}</dd>
+              <dd>
+                {data.email ? (
+                  <a className="record-link" href={`mailto:${data.email}`}>
+                    {data.email}
+                  </a>
+                ) : (
+                  <NotSet />
+                )}
+              </dd>
               <dt>Phone</dt>
               <dd>{data.phone ?? <NotSet />}</dd>
               <dt>Job title</dt>

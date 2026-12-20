@@ -159,4 +159,3 @@ def one(rows: list[dict[str, Any]]) -> dict[str, Any] | None:
 
 def exists(conn: Connection, table, record_id: int) -> bool:
     return conn.execute(select(table.c.id).where(table.c.id == record_id)).first() is not None
-

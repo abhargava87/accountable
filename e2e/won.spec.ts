@@ -56,7 +56,9 @@ test('moving a deal to Won closes it today and makes its contact a customer', as
   await expect(page.getByRole('row', { name: /Omar Haddad/ })).toContainText('Customer');
 });
 
-test('moving a won deal back to an open stage sets the close date 30 days out, and the contact stays a customer', async ({ page }) => {
+test('moving a won deal back to an open stage sets the close date 30 days out, and the contact stays a customer', async ({
+  page,
+}) => {
   await page.goto('/pipeline');
   await dragToColumn(page, cardNamed(page, 'Northwind winter range'), 'Won');
   await dragToColumn(page, cardNamed(page, 'Northwind winter range'), 'Negotiation');

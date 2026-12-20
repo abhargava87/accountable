@@ -4,7 +4,8 @@ import type { FieldValues, Path, UseFormSetError } from 'react-hook-form';
 import { ApiError, BackendUnreachableError } from '../api/client';
 
 export function errorText(error: unknown): string {
-  if (error instanceof BackendUnreachableError) return "Accountable isn't running. Start it with npm run dev, then try again.";
+  if (error instanceof BackendUnreachableError)
+    return "Accountable isn't running. Start it with npm run dev, then try again.";
   if (error instanceof Error) return error.message;
   return 'Something went wrong. Try again.';
 }

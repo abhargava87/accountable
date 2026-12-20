@@ -1,0 +1,17 @@
+# Settings for `npm run check:secrets`. Gitleaks' default rules apply as well.
+title = "Accountable"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "The git-ignored root .env holds this machine's own settings. Installed and built folders hold code the repo doesn't own."
+paths = [
+  '''^\.env$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)\.venv/''',
+  '''(^|/)dist/''',
+  '''^test-results/''',
+  '''^playwright-report/''',
+  '''^data/''',
+]

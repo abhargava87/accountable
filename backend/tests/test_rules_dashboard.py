@@ -3,9 +3,7 @@
 from datetime import timedelta
 
 from backend.rules import dashboard
-from backend.tables import activities
 from backend.tests.factories import NOW, TODAY, make_activity, make_contact, make_deal, make_organization
-from sqlalchemy import insert
 
 
 def _set_close_and_value(conn, deal_id, close_date, value=None):
@@ -23,10 +21,18 @@ def _pipeline(conn):
     org = make_organization(conn)
     contact = make_contact(conn, status="customer")
     ids = {}
-    ids["new"] = make_deal(conn, "New deal", org, contact, stage="new", value=1000, close_date=TODAY + timedelta(days=20))
-    ids["qualified"] = make_deal(conn, "Qualified", org, contact, stage="qualified", value=2000, close_date=TODAY + timedelta(days=40))
-    ids["proposal"] = make_deal(conn, "Proposal", org, contact, stage="proposal", value=3000, close_date=TODAY + timedelta(days=60))
-    ids["negotiation"] = make_deal(conn, "Negotiation", org, contact, stage="negotiation", value=4000, close_date=TODAY + timedelta(days=80))
+    ids["new"] = make_deal(
+        conn, "New deal", org, contact, stage="new", value=1000, close_date=TODAY + timedelta(days=20)
+    )
+    ids["qualified"] = make_deal(
+        conn, "Qualified", org, contact, stage="qualified", value=2000, close_date=TODAY + timedelta(days=40)
+    )
+    ids["proposal"] = make_deal(
+        conn, "Proposal", org, contact, stage="proposal", value=3000, close_date=TODAY + timedelta(days=60)
+    )
+    ids["negotiation"] = make_deal(
+        conn, "Negotiation", org, contact, stage="negotiation", value=4000, close_date=TODAY + timedelta(days=80)
+    )
     ids["won_now"] = make_deal(conn, "Won this month", org, contact, stage="won", value=5000)
     ids["won_nov"] = make_deal(conn, "Won in November", org, contact, stage="won", value=3000)
     ids["won_old"] = make_deal(conn, "Won last year", org, contact, stage="won", value=9999)
@@ -76,7 +82,18 @@ def test_the_window_starts_in_january_when_today_is_december(engine, now):
     with engine.begin() as conn:
         figures = dashboard(conn, now)
     assert [m["label"] for m in figures["monthly"]] == [
-        "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+        "Jan",
+        "Feb",
+        "Mar",
+        "Apr",
+        "May",
+        "Jun",
+        "Jul",
+        "Aug",
+        "Sep",
+        "Oct",
+        "Nov",
+        "Dec",
     ]
 
 

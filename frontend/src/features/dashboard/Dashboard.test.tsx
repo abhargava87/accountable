@@ -154,7 +154,10 @@ describe('dashboard funnel, follow-ups and recent activity', () => {
     const user = userEvent.setup();
     const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
       if (init?.method === 'PATCH') {
-        return new Response(JSON.stringify({ detail: 'The database is locked.' }), { status: 500, headers: { 'Content-Type': 'application/json' } });
+        return new Response(JSON.stringify({ detail: 'The database is locked.' }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        });
       }
       return jsonResponse(DASHBOARD);
     });
@@ -164,14 +167,22 @@ describe('dashboard funnel, follow-ups and recent activity', () => {
     const panel = screen.getByRole('region', { name: 'Follow-ups' });
     await user.click(within(panel).getByRole('checkbox', { name: 'Done: Send the revised quote' }));
 
-    expect(await within(panel).findByRole('alert')).toHaveTextContent("The change didn't save. The database is locked.");
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(
+      "The change didn't save. The database is locked.",
+    );
     expect(within(panel).getByText('Send the revised quote')).toBeInTheDocument();
   });
 
   it('shows the message in place of the page when the dashboard cannot load', async () => {
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ detail: "The figures can't be worked out." }), { status: 500, headers: { 'Content-Type': 'application/json' } })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ detail: "The figures can't be worked out." }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
     );
 
     renderWithData(<DashboardPage />);

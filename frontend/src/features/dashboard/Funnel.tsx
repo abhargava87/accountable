@@ -16,7 +16,10 @@ export function FunnelPanel({ steps }: { steps: Dashboard['funnel'] }) {
           return (
             <li key={step.stage} className="funnel-step">
               <span className="funnel-value">{shortMoney(step.value)}</span>
-              <span className="funnel-block" style={{ height, background: stageFill(step.stage), color: stageInk(step.stage) }}>
+              <span
+                className="funnel-block"
+                style={{ height, background: stageFill(step.stage), color: stageInk(step.stage) }}
+              >
                 {step.count}
               </span>
               <span className="funnel-name">{step.label}</span>

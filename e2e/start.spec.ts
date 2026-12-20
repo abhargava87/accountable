@@ -11,14 +11,18 @@ test('the app opens on the dashboard, and every section shows sample data', asyn
   await expect(hero.locator('.hero-value').first()).toHaveText(/^\$[1-9][\d,]*$/);
   await expect(hero.getByRole('listitem')).toHaveCount(4);
 
-  await expect(page.getByRole('region', { name: 'Won, last 12 months' }).locator('.tile-value')).toHaveText(/^\$[1-9][\d,]*$/);
+  await expect(page.getByRole('region', { name: 'Won, last 12 months' }).locator('.tile-value')).toHaveText(
+    /^\$[1-9][\d,]*$/,
+  );
   await expect(page.getByRole('region', { name: 'Follow-ups due' }).locator('.tile-value')).toHaveText(/^[1-9]\d*$/);
 
   await expect(page.getByRole('img', { name: 'Line chart of revenue won by month' })).toBeVisible();
   await expect(page.getByRole('img', { name: 'Bar chart of deals won by month' })).toBeVisible();
 
   await expect(page.getByRole('region', { name: 'Sales funnel' }).getByRole('listitem')).toHaveCount(5);
-  await expect(page.getByRole('region', { name: 'Follow-ups', exact: true }).getByRole('listitem').first()).toBeVisible();
+  await expect(
+    page.getByRole('region', { name: 'Follow-ups', exact: true }).getByRole('listitem').first(),
+  ).toBeVisible();
   await expect(page.getByRole('region', { name: 'Recent activity' }).getByRole('listitem')).toHaveCount(10);
 });
 

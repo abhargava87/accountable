@@ -56,9 +56,11 @@ def test_the_sample_has_won_and_lost_deals_in_the_last_12_months_with_stage_chan
 def test_the_sample_has_open_deals_closing_soon_and_three_late_deals(engine):
     reset(engine, now=NOW)
     with engine.connect() as conn:
-        open_deals = conn.execute(
-            select(deals).where(deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"]))
-        ).mappings().all()
+        open_deals = (
+            conn.execute(select(deals).where(deals.c.stage.in_(["new", "qualified", "proposal", "negotiation"])))
+            .mappings()
+            .all()
+        )
     closing_soon = [d for d in open_deals if TODAY <= d["close_date"] <= TODAY + timedelta(days=90)]
     late = [d for d in open_deals if is_late(d["stage"], d["close_date"], TODAY)]
     assert len(closing_soon) >= 6
@@ -68,14 +70,16 @@ def test_the_sample_has_open_deals_closing_soon_and_three_late_deals(engine):
 def test_the_sample_has_follow_ups_due_overdue_and_done(engine):
     reset(engine, now=NOW)
     with engine.connect() as conn:
-        open_follow_ups = conn.execute(
-            select(activities.c.follow_up_date).where(
-                activities.c.follow_up_date.is_not(None), activities.c.done.is_(False)
+        open_follow_ups = (
+            conn.execute(
+                select(activities.c.follow_up_date).where(
+                    activities.c.follow_up_date.is_not(None), activities.c.done.is_(False)
+                )
             )
-        ).scalars().all()
-        done = conn.execute(
-            select(func.count(activities.c.id)).where(activities.c.done.is_(True))
-        ).scalar_one()
+            .scalars()
+            .all()
+        )
+        done = conn.execute(select(func.count(activities.c.id)).where(activities.c.done.is_(True))).scalar_one()
     due_soon = [d for d in open_follow_ups if TODAY <= d <= TODAY + timedelta(days=7)]
     overdue = [d for d in open_follow_ups if d < TODAY]
     assert len(due_soon) == 4
@@ -103,11 +107,15 @@ def test_every_deal_has_its_stages_usual_probability_r1(engine):
 def test_every_won_deals_contact_is_a_customer_r5(engine):
     reset(engine, now=NOW)
     with engine.connect() as conn:
-        statuses = conn.execute(
-            select(contacts.c.status)
-            .join(deals, deals.c.main_contact_id == contacts.c.id)
-            .where(deals.c.stage == "won")
-        ).scalars().all()
+        statuses = (
+            conn.execute(
+                select(contacts.c.status)
+                .join(deals, deals.c.main_contact_id == contacts.c.id)
+                .where(deals.c.stage == "won")
+            )
+            .scalars()
+            .all()
+        )
     assert statuses and all(status == "customer" for status in statuses)
 
 

@@ -106,14 +106,27 @@ export function ActivityDialog({ onClose, parent, activity }: ActivityDialogProp
             )}
           />
           <Field label="When" error={errors.occurred_at?.message}>
-            <input type="datetime-local" {...register('occurred_at', { validate: (value) => isValidDateTime(value) || MESSAGES.dateTime })} />
+            <input
+              type="datetime-local"
+              {...register('occurred_at', { validate: (value) => isValidDateTime(value) || MESSAGES.dateTime })}
+            />
           </Field>
         </div>
         <Field label="Description" error={errors.description?.message}>
-          <textarea rows={3} {...register('description', { validate: (value) => !isBlank(value) || MESSAGES.description })} />
+          <textarea
+            rows={3}
+            {...register('description', { validate: (value) => !isBlank(value) || MESSAGES.description })}
+          />
         </Field>
-        <Field label="Follow-up date" error={errors.follow_up_date?.message} hint="Optional. It shows on the dashboard until it's done.">
-          <input type="date" {...register('follow_up_date', { validate: (value) => !value || isRealIsoDate(value) || MESSAGES.date })} />
+        <Field
+          label="Follow-up date"
+          error={errors.follow_up_date?.message}
+          hint="Optional. It shows on the dashboard until it's done."
+        >
+          <input
+            type="date"
+            {...register('follow_up_date', { validate: (value) => !value || isRealIsoDate(value) || MESSAGES.date })}
+          />
         </Field>
         {editing ? (
           <Controller
@@ -127,7 +140,11 @@ export function ActivityDialog({ onClose, parent, activity }: ActivityDialogProp
             )}
           />
         ) : null}
-        <FormFooter onCancel={onClose} submitLabel={editing ? 'Save' : 'Log activity'} pending={create.isPending || update.isPending} />
+        <FormFooter
+          onCancel={onClose}
+          submitLabel={editing ? 'Save' : 'Log activity'}
+          pending={create.isPending || update.isPending}
+        />
       </form>
     </Dialog>
   );

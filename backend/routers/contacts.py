@@ -33,8 +33,10 @@ def create_contact(body: ContactIn) -> dict:
     values = body.model_dump()
     with get_engine().begin() as conn:
         _check_organization(conn, values["organization_id"])
-        new_id = conn.execute(insert(contacts).values(**values, created_at=clock.now())).inserted_primary_key[0]
-        return one(contact_rows(conn, contacts.c.id == new_id))
+        new_id = conn.execute(
+            insert(contacts).values(**values, created_at=clock.now()).returning(contacts.c.id)
+        ).scalar_one()
+        return contact_rows(conn, contacts.c.id == new_id)[0]
 
 
 @router.get("/{contact_id}")
@@ -57,7 +59,7 @@ def update_contact(contact_id: int, body: ContactPatch) -> dict:
         _check_organization(conn, changes.get("organization_id"))
         if changes:
             conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes))
-        return one(contact_rows(conn, contacts.c.id == contact_id))
+        return contact_rows(conn, contacts.c.id == contact_id)[0]
 
 
 @router.delete("/{contact_id}", status_code=204)

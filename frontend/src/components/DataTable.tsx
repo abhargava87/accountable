@@ -1,6 +1,13 @@
 // The shared table for organizations, contacts and deals (spec 2.4): search, sort by heading, row actions,
 // and empty states. All rows load at once; there is no pagination.
-import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
+import {
+  flexRender,
+  getCoreRowModel,
+  getSortedRowModel,
+  useReactTable,
+  type ColumnDef,
+  type SortingState,
+} from '@tanstack/react-table';
 import { ArrowDown, ArrowUp, Pencil, Trash2 } from 'lucide-react';
 import { useMemo, useState, type MouseEvent, type ReactNode } from 'react';
 
@@ -75,7 +82,10 @@ export function DataTable<T>({
               {group.headers.map((header) => {
                 const direction = header.column.getIsSorted();
                 return (
-                  <th key={header.id} aria-sort={direction ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}>
+                  <th
+                    key={header.id}
+                    aria-sort={direction ? (direction === 'asc' ? 'ascending' : 'descending') : undefined}
+                  >
                     {header.isPlaceholder ? null : (
                       <button type="button" className="sort-button" onClick={header.column.getToggleSortingHandler()}>
                         {flexRender(header.column.columnDef.header, header.getContext())}
@@ -103,12 +113,22 @@ export function DataTable<T>({
               {hasActions ? (
                 <td className="row-actions">
                   {onEdit ? (
-                    <button type="button" className="icon-button" aria-label={`Edit ${rowName(row.original)}`} onClick={() => onEdit(row.original)}>
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label={`Edit ${rowName(row.original)}`}
+                      onClick={() => onEdit(row.original)}
+                    >
                       <Pencil size={16} aria-hidden="true" />
                     </button>
                   ) : null}
                   {onDelete ? (
-                    <button type="button" className="icon-button icon-button-danger" aria-label={`Delete ${rowName(row.original)}`} onClick={() => onDelete(row.original)}>
+                    <button
+                      type="button"
+                      className="icon-button icon-button-danger"
+                      aria-label={`Delete ${rowName(row.original)}`}
+                      onClick={() => onDelete(row.original)}
+                    >
                       <Trash2 size={16} aria-hidden="true" />
                     </button>
                   ) : null}

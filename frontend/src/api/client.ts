@@ -20,6 +20,8 @@ export class BackendUnreachableError extends Error {
   }
 }
 
+type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+
 interface ValidationDetail {
   loc: (string | number)[];
   msg: string;
@@ -37,10 +39,9 @@ async function parseBody(response: Response): Promise<unknown> {
   }
 }
 
-export async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
-  let response: Response;
+async function send(method: Method, path: string, body: unknown): Promise<Response> {
   try {
-    response = await fetch(`/api${path}`, {
+    return await fetch(`/api${path}`, {
       method,
       headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
       body: body === undefined ? undefined : JSON.stringify(body),
@@ -48,26 +49,38 @@ export async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', pa
   } catch {
     throw new BackendUnreachableError();
   }
+}
 
+export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const response = await send(method, path, body);
   if (response.status === 204) return undefined as T;
   const data = await parseBody(response);
   if (response.ok) return data as T;
+  throw errorFor(response.status, data);
+}
 
-  // The dev proxy answers 5xx itself when the backend is down. A FastAPI error always has a detail.
-  const hasDetail = typeof data === 'object' && data !== null && 'detail' in data;
-  if (response.status >= 500 && !hasDetail) throw new BackendUnreachableError();
+function detailOf(data: unknown): unknown {
+  return typeof data === 'object' && data !== null && 'detail' in data ? data.detail : undefined;
+}
 
-  const detail = hasDetail ? (data as { detail: unknown }).detail : undefined;
+// The dev proxy answers 5xx itself when the backend is down. A FastAPI error always has a detail.
+function errorFor(status: number, data: unknown): Error {
+  const detail = detailOf(data);
+  if (status >= 500 && detail === undefined) return new BackendUnreachableError();
   if (isValidationList(detail)) {
-    const fieldErrors: Record<string, string> = {};
-    for (const item of detail) {
-      const field = String(item.loc[item.loc.length - 1]);
-      fieldErrors[field] ??= item.msg;
-    }
-    const first = detail[0]?.msg ?? 'Check the highlighted fields.';
-    throw new ApiError(response.status, first, fieldErrors);
+    return new ApiError(status, detail[0]?.msg ?? 'Check the highlighted fields.', fieldErrorsOf(detail));
   }
-  throw new ApiError(response.status, typeof detail === 'string' ? detail : 'Something went wrong. Try again.');
+  return new ApiError(status, typeof detail === 'string' ? detail : 'Something went wrong. Try again.');
+}
+
+// The first message for each field. The field is the last part of the location FastAPI gives.
+function fieldErrorsOf(details: ValidationDetail[]): Record<string, string> {
+  const fieldErrors: Record<string, string> = {};
+  for (const item of details) {
+    const field = String(item.loc[item.loc.length - 1]);
+    fieldErrors[field] ??= item.msg;
+  }
+  return fieldErrors;
 }
 
 export const api = {

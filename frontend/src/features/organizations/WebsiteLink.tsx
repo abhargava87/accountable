@@ -2,7 +2,13 @@
 export function WebsiteLink({ website }: { website: string }) {
   const href = /^https?:\/\//i.test(website) ? website : `https://${website}`;
   return (
-    <a className="record-link" href={href} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+    <a
+      className="record-link"
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      onClick={(event) => event.stopPropagation()}
+    >
       {website}
     </a>
   );

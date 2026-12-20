@@ -36,13 +36,15 @@ export function DealsPage() {
       accessorFn: (row) => row.organization?.name ?? '',
       id: 'organization',
       header: 'Organization',
-      cell: ({ row }) => (row.original.organization ? row.original.organization.name : <MissingLink text="No organization" />),
+      cell: ({ row }) =>
+        row.original.organization ? row.original.organization.name : <MissingLink text="No organization" />,
     },
     {
       accessorFn: (row) => row.main_contact?.name ?? '',
       id: 'main_contact',
       header: 'Main contact',
-      cell: ({ row }) => (row.original.main_contact ? row.original.main_contact.name : <MissingLink text="No contact" />),
+      cell: ({ row }) =>
+        row.original.main_contact ? row.original.main_contact.name : <MissingLink text="No contact" />,
     },
     {
       accessorFn: (row) => STAGE_ORDER.indexOf(row.stage),
@@ -66,7 +68,11 @@ export function DealsPage() {
       cell: ({ row }) => (
         <>
           <span className="num">{formatDate(row.original.close_date)}</span>
-          {isLate(row.original, today) ? <Pill tone="late" className="late-tag">Late</Pill> : null}
+          {isLate(row.original, today) ? (
+            <Pill tone="late" className="late-tag">
+              Late
+            </Pill>
+          ) : null}
         </>
       ),
     },

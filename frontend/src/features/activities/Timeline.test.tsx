@@ -59,7 +59,15 @@ describe('Timeline', () => {
   });
 
   it('gives stage change entries no checkbox, edit or delete', () => {
-    renderTimeline([entry({ id: 8, kind: 'stage_change', description: 'Moved from Proposal to Negotiation', deal_id: 7, contact_id: null })]);
+    renderTimeline([
+      entry({
+        id: 8,
+        kind: 'stage_change',
+        description: 'Moved from Proposal to Negotiation',
+        deal_id: 7,
+        contact_id: null,
+      }),
+    ]);
     const item = screen.getByRole('listitem');
     expect(within(item).getByText('Moved from Proposal to Negotiation')).toBeInTheDocument();
     expect(within(item).queryByRole('checkbox')).not.toBeInTheDocument();
@@ -78,7 +86,13 @@ describe('Timeline', () => {
     const user = userEvent.setup();
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify({ detail: 'The database is locked.' }), { status: 500, headers: { 'Content-Type': 'application/json' } })),
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify({ detail: 'The database is locked.' }), {
+            status: 500,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+      ),
     );
     renderTimeline([entry({ id: 9 })]);
     await user.click(screen.getByRole('checkbox', { name: 'Done' }));

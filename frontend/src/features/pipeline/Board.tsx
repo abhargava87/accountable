@@ -1,8 +1,18 @@
 // The pipeline board (spec 2.4, 3.6): a summary bar, six stage columns, and drag to move a card.
 // A move shows at once, from the moves still being saved, and is then saved. If the save fails, that card goes back and a message says so.
-import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors, type DragEndEvent, type DragMoveEvent, type DragStartEvent } from '@dnd-kit/core';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+  type DragMoveEvent,
+  type DragStartEvent,
+} from '@dnd-kit/core';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Deal, StageInfo, StageKey } from '../../api/types';
 import { applyMove, boardTotals, columnTotals, countOthers, sortColumn } from '../../lib/deals';
@@ -68,18 +78,21 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
   const dragRef = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
   const [moveError, setMoveError] = useState<string | null>(null);
-  const [focusId, setFocusId] = useState<number | null>(null);
+  // The card a keyboard move just placed. It gets focus once the board shows the move.
+  const focusAfterMove = useRef<number | null>(null);
   const shown = useMemo(
-    () => pendingMoves.reduce((list, move) => applyMove(list, stages, move.id, move.stage, move.position, today), deals),
+    () =>
+      pendingMoves.reduce((list, move) => applyMove(list, stages, move.id, move.stage, move.position, today), deals),
     [pendingMoves, deals, stages, today],
   );
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   useEffect(() => {
-    if (focusId === null) return;
-    document.querySelector<HTMLElement>(`[data-deal-id="${focusId}"]`)?.focus();
-    setFocusId(null);
-  }, [shown, focusId]);
+    const dealId = focusAfterMove.current;
+    if (dealId === null) return;
+    focusAfterMove.current = null;
+    document.querySelector<HTMLElement>(`[data-deal-id="${dealId}"]`)?.focus();
+  }, [shown]);
 
   function setDragState(next: DragState | null) {
     dragRef.current = next;
@@ -98,7 +111,7 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
     const key = nextMoveKey.current++;
     setPendingMoves((moves) => [...moves, { ...move, key }]);
     setMoveError(null);
-    if (state.source === 'keyboard') setFocusId(state.dealId);
+    if (state.source === 'keyboard') focusAfterMove.current = state.dealId;
     onMove(move)
       .catch((error: unknown) => {
         setMoveError(`The move didn't save. ${errorText(error)}`);
@@ -111,7 +124,13 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
 
   function startDrag(deal: Deal, source: DragState['source']): DragState {
     const index = sortColumn(shown, deal.stage).findIndex((card) => card.id === deal.id);
-    const state: DragState = { dealId: deal.id, origin: { stage: deal.stage, index }, stage: deal.stage, index, source };
+    const state: DragState = {
+      dealId: deal.id,
+      origin: { stage: deal.stage, index },
+      stage: deal.stage,
+      index,
+      source,
+    };
     setDragState(state);
     return state;
   }
@@ -170,7 +189,8 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
     const stageKeys = stages.map((stage) => stage.key);
     const next = { ...current };
     if (event.key === 'ArrowUp') next.index = Math.max(0, current.index - 1);
-    else if (event.key === 'ArrowDown') next.index = Math.min(countOthers(shown, current.stage, current.dealId), current.index + 1);
+    else if (event.key === 'ArrowDown')
+      next.index = Math.min(countOthers(shown, current.stage, current.dealId), current.index + 1);
     else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
       const at = stageKeys.indexOf(current.stage);
       const to = stageKeys[Math.max(0, Math.min(stageKeys.length - 1, at + (event.key === 'ArrowLeft' ? -1 : 1)))];
@@ -183,7 +203,9 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
 
   // dnd-kit may call a handler it was given earlier, so the pointer callbacks always go through the latest render.
   const pointer = useRef({ start: handleDragStart, move: handleDragMove, end: handleDragEnd });
-  pointer.current = { start: handleDragStart, move: handleDragMove, end: handleDragEnd };
+  useLayoutEffect(() => {
+    pointer.current = { start: handleDragStart, move: handleDragMove, end: handleDragEnd };
+  });
 
   const activeDrag = drag;
   const activeDeal = activeDrag ? shown.find((card) => card.id === activeDrag.dealId) : undefined;
@@ -228,7 +250,10 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
   }
 
   const open = boardTotals(shown);
-  const announcement = activeDrag && activeDeal ? `${activeDeal.name}: ${stageName(activeDrag.stage)}, place ${activeDrag.index + 1}.` : '';
+  const announcement =
+    activeDrag && activeDeal
+      ? `${activeDeal.name}: ${stageName(activeDrag.stage)}, place ${activeDrag.index + 1}.`
+      : '';
 
   return (
     <>
@@ -277,7 +302,9 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
           ))}
         </div>
         {/* No drop animation: the card has already moved, and a new drag must be able to start at once. */}
-        <DragOverlay dropAnimation={null}>{activeDeal && activeDrag ? <DealCardView deal={activeDeal} today={today} state="dragging" /> : null}</DragOverlay>
+        <DragOverlay dropAnimation={null}>
+          {activeDeal && activeDrag ? <DealCardView deal={activeDeal} today={today} state="dragging" /> : null}
+        </DragOverlay>
       </DndContext>
     </>
   );

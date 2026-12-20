@@ -53,9 +53,7 @@ export function countOthers(deals: Deal[], stage: StageKey, dealId: number): num
 }
 
 export function sortColumn(deals: Deal[], stage: StageKey): Deal[] {
-  return deals
-    .filter((deal) => deal.stage === stage)
-    .sort((a, b) => a.position - b.position || a.id - b.id);
+  return deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position || a.id - b.id);
 }
 
 // The browser's copy of a drag: the same result the server gives (R1, R3, R4 and positions).
@@ -85,18 +83,28 @@ export function applyMove(
     };
   }
 
-  const others = sortColumn(deals.filter((deal) => deal.id !== dealId), toStage);
+  const others = sortColumn(
+    deals.filter((deal) => deal.id !== dealId),
+    toStage,
+  );
   const slot = index === null ? others.length : Math.max(0, Math.min(index, others.length));
   const column = [...others.slice(0, slot), changed, ...others.slice(slot)];
   const positions = new Map<number, number>(column.map((deal, position) => [deal.id, position]));
 
-  const remaining = fromStage === toStage ? [] : sortColumn(deals.filter((deal) => deal.stage === fromStage && deal.id !== dealId), fromStage);
+  const remaining =
+    fromStage === toStage
+      ? []
+      : sortColumn(
+          deals.filter((deal) => deal.stage === fromStage && deal.id !== dealId),
+          fromStage,
+        );
   const renumberedRemaining = new Map<number, number>(remaining.map((deal, position) => [deal.id, position]));
 
   return deals.map((deal) => {
     if (deal.id === dealId) return { ...changed, position: positions.get(dealId) ?? 0 };
     if (positions.has(deal.id)) return { ...deal, position: positions.get(deal.id) ?? deal.position };
-    if (renumberedRemaining.has(deal.id)) return { ...deal, position: renumberedRemaining.get(deal.id) ?? deal.position };
+    if (renumberedRemaining.has(deal.id))
+      return { ...deal, position: renumberedRemaining.get(deal.id) ?? deal.position };
     return deal;
   });
 }

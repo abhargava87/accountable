@@ -38,7 +38,9 @@ test('the figures on screen match GET /api/dashboard, and the API matches the de
     await expect(steps.nth(index).locator('.funnel-share')).toHaveText(`${step.share}%`);
   }
 
-  await expect(page.getByRole('region', { name: 'Follow-ups due' }).locator('.tile-value')).toHaveText(String(dashboard.follow_ups.count));
+  await expect(page.getByRole('region', { name: 'Follow-ups due' }).locator('.tile-value')).toHaveText(
+    String(dashboard.follow_ups.count),
+  );
   const list = page.getByRole('region', { name: 'Follow-ups', exact: true }).getByRole('listitem');
   await expect(list).toHaveCount(dashboard.follow_ups.items.length);
   for (const [index, item] of dashboard.follow_ups.items.entries()) {

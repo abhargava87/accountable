@@ -21,13 +21,30 @@ const ROWS: Row[] = [
 const helper = createColumnHelper<Row>();
 const COLUMNS = [
   helper.accessor('name', { header: 'Name', cell: (info) => info.getValue() }),
-  helper.accessor((row) => row.org ?? '', { id: 'org', header: 'Organization', cell: (info) => info.getValue() || 'None' }),
+  helper.accessor((row) => row.org ?? '', {
+    id: 'org',
+    header: 'Organization',
+    cell: (info) => info.getValue() || 'None',
+  }),
   helper.accessor('score', { header: 'Score', cell: (info) => info.getValue() }),
 ];
 
-function Table({ rows, search, onEdit, onRowClick }: { rows: Row[]; search: string; onEdit?: (row: Row) => void; onRowClick?: (row: Row) => void }) {
+function Table({
+  rows,
+  search,
+  onEdit,
+  onRowClick,
+}: {
+  rows: Row[];
+  search: string;
+  onEdit?: (row: Row) => void;
+  onRowClick?: (row: Row) => void;
+}) {
   // Matches the rule for contacts and deals: the name, and the linked organization's name.
-  const matches = useCallback((row: Row, query: string) => `${row.name} ${row.org ?? ''}`.toLowerCase().includes(query), []);
+  const matches = useCallback(
+    (row: Row, query: string) => `${row.name} ${row.org ?? ''}`.toLowerCase().includes(query),
+    [],
+  );
   return (
     <DataTable
       data={rows}

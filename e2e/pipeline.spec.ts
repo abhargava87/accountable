@@ -53,10 +53,14 @@ async function centreOf(locator: Locator) {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
-test('drag a card to another column: the stage and the probability change, and the deals table shows both', async ({ page }) => {
+test('drag a card to another column: the stage and the probability change, and the deals table shows both', async ({
+  page,
+}) => {
   await page.goto('/pipeline');
   await dragTo(page, cardNamed(page, 'Kestrel grid sensors'), await centreOf(column(page, 'Negotiation')));
-  await expect(column(page, 'Negotiation').locator('[data-deal-id]', { hasText: 'Kestrel grid sensors' })).toBeVisible();
+  await expect(
+    column(page, 'Negotiation').locator('[data-deal-id]', { hasText: 'Kestrel grid sensors' }),
+  ).toBeVisible();
 
   await page.goto('/deals');
   const row = page.getByRole('row', { name: /Kestrel grid sensors/ });
@@ -64,9 +68,10 @@ test('drag a card to another column: the stage and the probability change, and t
   await expect(row).toContainText('75%');
 });
 
-test('drag within a column to the top, the middle and the bottom, and the order is kept after a reload', async ({ page }) => {
+test('drag within a column to the top, the middle and the bottom, and the order is kept after a reload', async ({
+  page,
+}) => {
   await page.goto('/pipeline');
-  const proposal = column(page, 'Proposal');
   await expect(cards(page, 'Proposal')).toHaveCount(3);
   const initial = await cardNames(page, 'Proposal');
 

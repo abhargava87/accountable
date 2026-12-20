@@ -40,12 +40,26 @@ interface TimelineProps {
   today?: string;
 }
 
-export function Timeline({ entries, showDealNames = false, emptyMessage, onEdit, onDelete, today = todayIso() }: TimelineProps) {
+export function Timeline({
+  entries,
+  showDealNames = false,
+  emptyMessage,
+  onEdit,
+  onDelete,
+  today = todayIso(),
+}: TimelineProps) {
   if (entries.length === 0) return <p className="empty-timeline">{emptyMessage}</p>;
   return (
     <ol className="timeline">
       {entries.map((entry) => (
-        <TimelineRow key={entry.id} entry={entry} showDealName={showDealNames} today={today} onEdit={onEdit} onDelete={onDelete} />
+        <TimelineRow
+          key={entry.id}
+          entry={entry}
+          showDealName={showDealNames}
+          today={today}
+          onEdit={onEdit}
+          onDelete={onDelete}
+        />
       ))}
     </ol>
   );
@@ -88,21 +102,24 @@ function TimelineRow({
           ) : null}
         </div>
         {/* A Done tick that didn't save says so here (spec 2.7). */}
-        {update.isError ? <p className="field-error" role="alert">{`The change didn't save. ${errorText(update.error)}`}</p> : null}
+        {update.isError ? (
+          <p className="field-error" role="alert">{`The change didn't save. ${errorText(update.error)}`}</p>
+        ) : null}
       </div>
       <div className="timeline-side">
         <FollowUpPill state={state} />
         {isStageChange ? null : (
           <div className="timeline-actions">
-            <Checkbox
-              label="Done"
-              checked={entry.done}
-              onCheckedChange={(done) => update.mutate({ done })}
-            />
+            <Checkbox label="Done" checked={entry.done} onCheckedChange={(done) => update.mutate({ done })} />
             <button type="button" className="icon-button" aria-label="Edit activity" onClick={() => onEdit(entry)}>
               <Pencil size={15} aria-hidden="true" />
             </button>
-            <button type="button" className="icon-button icon-button-danger" aria-label="Delete activity" onClick={() => onDelete(entry)}>
+            <button
+              type="button"
+              className="icon-button icon-button-danger"
+              aria-label="Delete activity"
+              onClick={() => onDelete(entry)}
+            >
               <Trash2 size={15} aria-hidden="true" />
             </button>
           </div>

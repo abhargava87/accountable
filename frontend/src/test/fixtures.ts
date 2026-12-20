@@ -1,5 +1,14 @@
 // Sample records for the component tests. They match the shapes the API returns (api/types.ts).
-import type { Contact, Dashboard, Deal, FollowUp, Organization, RecentEntry, StageInfo, TimelineEntry } from '../api/types';
+import type {
+  Contact,
+  Dashboard,
+  Deal,
+  FollowUp,
+  Organization,
+  RecentEntry,
+  StageInfo,
+  TimelineEntry,
+} from '../api/types';
 
 export const STAGES: StageInfo[] = [
   { key: 'new', label: 'New', open: true, probability: 10 },
@@ -77,12 +86,66 @@ const WON_BY_MONTH: [number, number][] = [
 ];
 
 export const FOLLOW_UPS: FollowUp[] = [
-  { id: 11, kind: 'call', description: 'Send the revised quote', record_type: 'deal', record_id: 3, record_name: 'Ferro line monitoring', follow_up_date: '2026-12-14', overdue: true },
-  { id: 12, kind: 'call', description: 'Call about budget sign-off', record_type: 'deal', record_id: 4, record_name: 'Juniper store analytics', follow_up_date: '2026-12-15', overdue: true },
-  { id: 13, kind: 'email', description: 'Email the contract draft', record_type: 'deal', record_id: 5, record_name: 'Calder records upgrade', follow_up_date: '2026-12-17', overdue: false },
-  { id: 14, kind: 'note', description: 'Follow-up call after the demo', record_type: 'deal', record_id: 6, record_name: 'Bluepeak annual license', follow_up_date: '2026-12-18', overdue: false },
-  { id: 15, kind: 'note', description: 'Check in after the trial', record_type: 'contact', record_id: 9, record_name: 'Juniper loyalty app', follow_up_date: '2026-12-21', overdue: false },
-  { id: 16, kind: 'call', description: 'Send the case study', record_type: 'contact', record_id: 10, record_name: 'Oakline site sensors', follow_up_date: '2026-12-22', overdue: false },
+  {
+    id: 11,
+    kind: 'call',
+    description: 'Send the revised quote',
+    record_type: 'deal',
+    record_id: 3,
+    record_name: 'Ferro line monitoring',
+    follow_up_date: '2026-12-14',
+    overdue: true,
+  },
+  {
+    id: 12,
+    kind: 'call',
+    description: 'Call about budget sign-off',
+    record_type: 'deal',
+    record_id: 4,
+    record_name: 'Juniper store analytics',
+    follow_up_date: '2026-12-15',
+    overdue: true,
+  },
+  {
+    id: 13,
+    kind: 'email',
+    description: 'Email the contract draft',
+    record_type: 'deal',
+    record_id: 5,
+    record_name: 'Calder records upgrade',
+    follow_up_date: '2026-12-17',
+    overdue: false,
+  },
+  {
+    id: 14,
+    kind: 'note',
+    description: 'Follow-up call after the demo',
+    record_type: 'deal',
+    record_id: 6,
+    record_name: 'Bluepeak annual license',
+    follow_up_date: '2026-12-18',
+    overdue: false,
+  },
+  {
+    id: 15,
+    kind: 'note',
+    description: 'Check in after the trial',
+    record_type: 'contact',
+    record_id: 9,
+    record_name: 'Juniper loyalty app',
+    follow_up_date: '2026-12-21',
+    overdue: false,
+  },
+  {
+    id: 16,
+    kind: 'call',
+    description: 'Send the case study',
+    record_type: 'contact',
+    record_id: 10,
+    record_name: 'Oakline site sensors',
+    follow_up_date: '2026-12-22',
+    overdue: false,
+  },
 ];
 
 const RECENT: RecentEntry[] = [

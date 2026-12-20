@@ -26,7 +26,15 @@ export function PipelinePage() {
           </button>
         }
       />
-      {stages ? <Board deals={deals} stages={stages} today={today} onMove={(move_) => move.mutateAsync(move_)} onAddDeal={setAdding} /> : null}
+      {stages ? (
+        <Board
+          deals={deals}
+          stages={stages}
+          today={today}
+          onMove={(move_) => move.mutateAsync(move_)}
+          onAddDeal={setAdding}
+        />
+      ) : null}
       {adding ? <DealForm deal={null} initialStage={adding} onClose={() => setAdding(null)} today={today} /> : null}
     </>
   );

@@ -11,7 +11,13 @@ def contact_and_deal(client):
     contact = client.post("/api/contacts", json={"name": "Jane Smith", "organization_id": org["id"]}).json()
     deal = client.post(
         "/api/deals",
-        json={"name": "Line upgrade", "organization_id": org["id"], "main_contact_id": contact["id"], "value": 1000, "close_date": "2027-03-01"},
+        json={
+            "name": "Line upgrade",
+            "organization_id": org["id"],
+            "main_contact_id": contact["id"],
+            "value": 1000,
+            "close_date": "2027-03-01",
+        },
     ).json()
     return contact["id"], deal["id"]
 
@@ -19,7 +25,9 @@ def contact_and_deal(client):
 def test_log_a_note_call_or_email_on_a_contact(client, contact_and_deal):
     contact, _deal = contact_and_deal
     for kind in ("note", "call", "email"):
-        response = client.post("/api/activities", json={"kind": kind, "contact_id": contact, "description": f"A {kind}"})
+        response = client.post(
+            "/api/activities", json={"kind": kind, "contact_id": contact, "description": f"A {kind}"}
+        )
         assert response.status_code == 201
         assert response.json()["kind"] == kind
         assert response.json()["done"] is False
@@ -27,7 +35,9 @@ def test_log_a_note_call_or_email_on_a_contact(client, contact_and_deal):
 
 def test_occurred_at_defaults_to_now_and_can_be_given(client, contact_and_deal):
     contact, _deal = contact_and_deal
-    defaulted = client.post("/api/activities", json={"kind": "note", "contact_id": contact, "description": "Now"}).json()
+    defaulted = client.post(
+        "/api/activities", json={"kind": "note", "contact_id": contact, "description": "Now"}
+    ).json()
     assert defaulted["occurred_at"] == "2026-12-16T10:30:00"
     given = client.post(
         "/api/activities",
@@ -39,7 +49,8 @@ def test_occurred_at_defaults_to_now_and_can_be_given(client, contact_and_deal):
 def test_a_follow_up_date_is_kept(client, contact_and_deal):
     contact, _deal = contact_and_deal
     logged = client.post(
-        "/api/activities", json={"kind": "call", "contact_id": contact, "description": "Chase", "follow_up_date": "2026-12-20"}
+        "/api/activities",
+        json={"kind": "call", "contact_id": contact, "description": "Chase", "follow_up_date": "2026-12-20"},
     ).json()
     assert logged["follow_up_date"] == "2026-12-20"
 
@@ -48,7 +59,9 @@ def test_an_activity_needs_exactly_one_parent(client, contact_and_deal):
     contact, deal = contact_and_deal
     none = client.post("/api/activities", json={"kind": "note", "description": "Loose"})
     assert messages(none) == {"deal_id": "Choose a contact or a deal."}
-    both = client.post("/api/activities", json={"kind": "note", "contact_id": contact, "deal_id": deal, "description": "Both"})
+    both = client.post(
+        "/api/activities", json={"kind": "note", "contact_id": contact, "deal_id": deal, "description": "Both"}
+    )
     assert messages(both) == {"deal_id": "Choose a contact or a deal, not both."}
 
 
@@ -66,7 +79,8 @@ def test_an_unknown_parent_is_refused(client):
 def test_edit_and_mark_done(client, contact_and_deal):
     contact, _deal = contact_and_deal
     logged = client.post(
-        "/api/activities", json={"kind": "note", "contact_id": contact, "description": "Draft", "follow_up_date": "2026-12-20"}
+        "/api/activities",
+        json={"kind": "note", "contact_id": contact, "description": "Draft", "follow_up_date": "2026-12-20"},
     ).json()
     edited = client.patch(
         f"/api/activities/{logged['id']}", json={"description": "Final", "kind": "call", "done": True}
@@ -114,7 +128,13 @@ def test_a_missing_activity_is_404(client, method):
 
 def test_a_deal_timeline_is_newest_first(client, contact_and_deal):
     _contact, deal = contact_and_deal
-    client.post("/api/activities", json={"kind": "note", "deal_id": deal, "description": "Old", "occurred_at": "2026-11-01T09:00"})
-    client.post("/api/activities", json={"kind": "note", "deal_id": deal, "description": "New", "occurred_at": "2026-12-10T09:00"})
+    client.post(
+        "/api/activities",
+        json={"kind": "note", "deal_id": deal, "description": "Old", "occurred_at": "2026-11-01T09:00"},
+    )
+    client.post(
+        "/api/activities",
+        json={"kind": "note", "deal_id": deal, "description": "New", "occurred_at": "2026-12-10T09:00"},
+    )
     timeline = client.get(f"/api/deals/{deal}").json()["timeline"]
     assert [entry["description"] for entry in timeline] == ["New", "Old"]

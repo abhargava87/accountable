@@ -14,13 +14,26 @@ Commands are npm scripts in a `package.json` at the repo root, with `frontend/` 
 - `npm run dev` starts the backend and the frontend together
 - `npm test` runs all the tests and fails if any test fails
 - `npm run seed` resets the database to the sample data
+- `npm run check` runs the checks below, then `npm test`. `npm run check:quick` is the same without the end-to-end tests
+- `npm run format` fixes the formatting
 
 `docs/STATUS.md` says how to run the app. `README.md` is the course's own guide, so leave it as it is.
 
 Testing will cover:
 
 1. Unit tests for the frontend, using Vitest
-2. Unit tests for the backend, using pytest
+2. Tests for the backend, using pytest: the unit tests and the API tests together
 3. End-to-end tests of the whole app in a browser, in `e2e/`, using Playwright Test (`@playwright/test`) with the installed Google Chrome. They start the app themselves, so `npm test` needs nothing else running.
 
 The tests use a database of their own, so running them never changes your data.
+
+Checks, run by `npm run check`:
+
+1. Formatting: Prettier for the frontend and `ruff format` for the backend.
+2. Lint: ESLint for the frontend, with the recommended TypeScript, React Hooks and accessibility rules, and `ruff check` for the backend.
+3. Complexity: at most 15 per function, in ESLint's `complexity` rule and ruff's `C901` rule. The limit is set in `eslint.config.mjs` and `pyproject.toml`.
+4. Types: `tsc` for the frontend and `ty` for the backend.
+5. Secrets: gitleaks over the working tree and the git history. The git-ignored root `.env` is allowed. gitleaks is a program of its own, not an npm package, so install it on the machine (on a Mac, `brew install gitleaks`). `docs/STATUS.md` has the steps.
+6. Tests with coverage: at least 80% for the frontend's unit tests, and at least 80% for the backend's tests.
+
+Some versions are set by the tools. ESLint 10 is used. The accessibility plugin doesn't declare ESLint 10 support, so the root `package.json` has an npm `overrides` entry that lets it install with ESLint 10. The frontend uses TypeScript 7, which has no JavaScript API. The ESLint parser needs one, so the root installs TypeScript 6 for ESLint only; the frontend's `tsc` is TypeScript 7.

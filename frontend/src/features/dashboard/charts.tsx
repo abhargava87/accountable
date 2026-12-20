@@ -51,7 +51,14 @@ export function RevenueChart({ months }: { months: Month[] }) {
       <AreaChart data={months} margin={{ top: 16, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} stroke={CHART.grid} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART.axisTick} dy={8} interval={0} />
-        <YAxis tickFormatter={shortMoney} tickLine={false} axisLine={false} tick={CHART.axisTick} width={64} domain={[0, 'auto']} />
+        <YAxis
+          tickFormatter={shortMoney}
+          tickLine={false}
+          axisLine={false}
+          tick={CHART.axisTick}
+          width={64}
+          domain={[0, 'auto']}
+        />
         <Tooltip cursor={{ stroke: CHART.ink, strokeOpacity: 0.25, strokeWidth: 1 }} content={RevenueTooltip} />
         <Area
           type="linear"
@@ -77,7 +84,14 @@ export function DealsChart({ months }: { months: Month[] }) {
       <BarChart data={months} margin={{ top: 24, right: 8, bottom: 0, left: 0 }}>
         <CartesianGrid vertical={false} stroke={CHART.grid} />
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={CHART.axisTick} dy={8} interval={0} />
-        <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={CHART.axisTick} width={32} domain={[0, 'auto']} />
+        <YAxis
+          allowDecimals={false}
+          tickLine={false}
+          axisLine={false}
+          tick={CHART.axisTick}
+          width={32}
+          domain={[0, 'auto']}
+        />
         <Tooltip cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }} content={DealsTooltip} />
         <Bar dataKey="deals_won" fill={CHART.cerulean} radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>
           <LabelList

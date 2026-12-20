@@ -1,5 +1,4 @@
 from fastapi import APIRouter, HTTPException, Response
-from sqlalchemy import insert
 
 from backend import clock
 from backend.db import get_engine
@@ -16,9 +15,15 @@ def _not_found() -> HTTPException:
 
 
 def _check_links(conn, organization_id: int | None, main_contact_id: int | None) -> None:
-    if organization_id is not None and conn.execute(organizations.select().where(organizations.c.id == organization_id)).first() is None:
+    if (
+        organization_id is not None
+        and conn.execute(organizations.select().where(organizations.c.id == organization_id)).first() is None
+    ):
         raise field_error("organization_id", "Choose an organization.")
-    if main_contact_id is not None and conn.execute(contacts.select().where(contacts.c.id == main_contact_id)).first() is None:
+    if (
+        main_contact_id is not None
+        and conn.execute(contacts.select().where(contacts.c.id == main_contact_id)).first() is None
+    ):
         raise field_error("main_contact_id", "Choose a main contact.")
 
 

@@ -65,7 +65,10 @@ test('the organization page shows its contacts and deals, and survives a reload'
   await page.getByRole('cell', { name: 'Acme Corp', exact: true }).click();
   await expect(page).toHaveURL(/\/organizations\/\d+$/);
   await expect(page.getByRole('heading', { name: 'Acme Corp' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'https://acme-corp.example' })).toHaveAttribute('href', 'https://acme-corp.example');
+  await expect(page.getByRole('link', { name: 'https://acme-corp.example' })).toHaveAttribute(
+    'href',
+    'https://acme-corp.example',
+  );
   await expect(page.getByRole('link', { name: 'Jane Smith' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Hannah Brooks' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Acme line upgrade' })).toBeVisible();
@@ -79,7 +82,10 @@ test('the organization page shows its contacts and deals, and survives a reload'
 test('reset brings back the organization that was deleted', async ({ page }) => {
   await page.goto('/organizations');
   await page.getByRole('button', { name: 'Delete Acme Corp' }).click();
-  await page.getByRole('dialog', { name: 'Delete Acme Corp?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete Acme Corp?' })
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
   await expect(page.getByRole('row', { name: /Acme Corp/ })).toHaveCount(0);
   await resetSampleData();
   await page.reload();

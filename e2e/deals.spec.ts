@@ -79,7 +79,10 @@ test('the deal page shows its links, Late, and the stage changes on its timeline
 test('after its main contact is deleted, a deal shows "No contact" and its form asks for one', async ({ page }) => {
   await page.goto('/contacts');
   await page.getByRole('button', { name: 'Delete Maya Singh' }).click();
-  await page.getByRole('dialog', { name: 'Delete Maya Singh?' }).getByRole('button', { name: 'Delete', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Delete Maya Singh?' })
+    .getByRole('button', { name: 'Delete', exact: true })
+    .click();
   await expect(page.getByRole('row', { name: /Maya Singh/ })).toHaveCount(0);
 
   await page.goto('/deals');

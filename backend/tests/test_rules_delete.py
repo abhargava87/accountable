@@ -37,7 +37,10 @@ def test_deleting_an_organization_keeps_its_contacts_and_deals_without_it(engine
         assert conn.execute(select(organizations.c.id)).scalars().all() == [ids["other"]]
         assert conn.execute(select(contacts.c.organization_id).where(contacts.c.id == ids["jane"])).scalar_one() is None
         assert conn.execute(select(deals.c.organization_id).where(deals.c.id == ids["deal_a"])).scalar_one() is None
-        assert conn.execute(select(contacts.c.organization_id).where(contacts.c.id == ids["kim"])).scalar_one() == ids["other"]
+        assert (
+            conn.execute(select(contacts.c.organization_id).where(contacts.c.id == ids["kim"])).scalar_one()
+            == ids["other"]
+        )
 
 
 def test_deleting_a_contact_keeps_its_deals_and_deletes_its_own_activities_only(engine):

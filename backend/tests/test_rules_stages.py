@@ -157,7 +157,11 @@ def test_r7_a_deal_is_late_only_when_open_and_before_today():
 
 def test_r8_expected_revenue_adds_up_unrounded_then_rounds_the_total():
     # 1,000 at 10% is 100; 2,000 at 25% is 500; 333 at 50% is 166.5. The total is 766.5, which rounds to 767.
-    total = expected_revenue_hundredths(1000, 10) + expected_revenue_hundredths(2000, 25) + expected_revenue_hundredths(333, 50)
+    total = (
+        expected_revenue_hundredths(1000, 10)
+        + expected_revenue_hundredths(2000, 25)
+        + expected_revenue_hundredths(333, 50)
+    )
     assert dollars_from_hundredths(total) == 767
     assert dollars_from_hundredths(expected_revenue_hundredths(1, 49)) == 0  # 0.49 rounds down
     assert dollars_from_hundredths(expected_revenue_hundredths(1, 50)) == 1  # 0.50 rounds up

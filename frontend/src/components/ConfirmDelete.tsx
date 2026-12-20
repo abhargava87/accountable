@@ -15,36 +15,53 @@ const CANT_UNDO = "This can't be undone.";
 
 // Sentence for the linked records. Agreement follows the number of records that stay.
 function linkedSentence(kind: DeletableKind, counts: DeleteCounts): string {
-  if (kind === 'organization') {
-    const contacts = counts.contacts ?? 0;
-    const deals = counts.deals ?? 0;
-    const parts = [contacts > 0 ? plural(contacts, 'contact') : null, deals > 0 ? plural(deals, 'deal') : null].filter(Boolean);
-    if (parts.length === 0) return '';
-    return contacts + deals === 1
-      ? `Its ${parts.join(' and ')} stays, but it loses its organization.`
-      : `Its ${parts.join(' and ')} stay, but they lose their organization.`;
+  switch (kind) {
+    case 'organization':
+      return organizationSentence(counts);
+    case 'contact':
+      return contactSentence(counts);
+    case 'deal':
+      return dealSentence(counts);
+    case 'activity':
+      return '';
   }
-  if (kind === 'contact') {
-    const deals = counts.deals ?? 0;
-    const activities = counts.activities ?? 0;
-    const sentences: string[] = [];
-    if (deals > 0) {
-      sentences.push(
-        deals === 1
-          ? `The ${plural(deals, 'deal')} stays, but it loses its main contact.`
-          : `The ${plural(deals, 'deal')} stay, but they lose their main contact.`,
-      );
-    }
-    if (activities > 0) {
-      sentences.push(`The ${plural(activities, 'activity', 'activities')} on this contact ${activities === 1 ? 'is' : 'are'} deleted too.`);
-    }
-    return sentences.join(' ');
-  }
-  if (kind === 'deal') {
-    const entries = counts.activities ?? 0;
-    return entries > 0 ? `The ${plural(entries, 'timeline entry', 'timeline entries')} on this deal ${entries === 1 ? 'is' : 'are'} deleted too.` : '';
-  }
-  return '';
+}
+
+function organizationSentence(counts: DeleteCounts): string {
+  const contacts = counts.contacts ?? 0;
+  const deals = counts.deals ?? 0;
+  const parts = [contacts > 0 ? plural(contacts, 'contact') : null, deals > 0 ? plural(deals, 'deal') : null].filter(
+    Boolean,
+  );
+  if (parts.length === 0) return '';
+  return contacts + deals === 1
+    ? `Its ${parts.join(' and ')} stays, but it loses its organization.`
+    : `Its ${parts.join(' and ')} stay, but they lose their organization.`;
+}
+
+function contactSentence(counts: DeleteCounts): string {
+  const deals = counts.deals ?? 0;
+  const activities = counts.activities ?? 0;
+  const sentences: string[] = [];
+  if (deals > 0) sentences.push(dealsLoseMainContact(deals));
+  if (activities > 0) sentences.push(activitiesDeleted(activities));
+  return sentences.join(' ');
+}
+
+function dealsLoseMainContact(deals: number): string {
+  return deals === 1
+    ? `The ${plural(deals, 'deal')} stays, but it loses its main contact.`
+    : `The ${plural(deals, 'deal')} stay, but they lose their main contact.`;
+}
+
+function activitiesDeleted(activities: number): string {
+  return `The ${plural(activities, 'activity', 'activities')} on this contact ${activities === 1 ? 'is' : 'are'} deleted too.`;
+}
+
+function dealSentence(counts: DeleteCounts): string {
+  const entries = counts.activities ?? 0;
+  if (entries === 0) return '';
+  return `The ${plural(entries, 'timeline entry', 'timeline entries')} on this deal ${entries === 1 ? 'is' : 'are'} deleted too.`;
 }
 
 export function deleteTitle(kind: DeletableKind, name: string): string {
@@ -66,7 +83,16 @@ interface ConfirmDeleteProps {
   onConfirm: () => void;
 }
 
-export function ConfirmDelete({ open, onOpenChange, kind, name, counts, pending, error, onConfirm }: ConfirmDeleteProps) {
+export function ConfirmDelete({
+  open,
+  onOpenChange,
+  kind,
+  name,
+  counts,
+  pending,
+  error,
+  onConfirm,
+}: ConfirmDeleteProps) {
   return (
     <Dialog
       open={open}
@@ -84,7 +110,11 @@ export function ConfirmDelete({ open, onOpenChange, kind, name, counts, pending,
         </>
       }
     >
-      {error ? <p className="field-error" role="alert">{error}</p> : null}
+      {error ? (
+        <p className="field-error" role="alert">
+          {error}
+        </p>
+      ) : null}
     </Dialog>
   );
 }

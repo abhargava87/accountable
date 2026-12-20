@@ -79,7 +79,9 @@ export function ContactsPage() {
           columns={columns}
           rowId={(row) => String(row.id)}
           rowName={(row) => row.name}
-          matches={(row, query) => row.name.toLowerCase().includes(query) || (row.organization?.name ?? '').toLowerCase().includes(query)}
+          matches={(row, query) =>
+            row.name.toLowerCase().includes(query) || (row.organization?.name ?? '').toLowerCase().includes(query)
+          }
           search={search}
           emptyMessage={EMPTY_MESSAGES[filter]}
           noMatchMessage={(text) => `No contacts match "${text}".`}

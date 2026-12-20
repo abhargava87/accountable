@@ -13,8 +13,8 @@ TODAY = NOW.date()
 
 def make_organization(conn: Connection, name: str = "Acme Corp", industry: str | None = None) -> int:
     return conn.execute(
-        insert(organizations).values(name=name, industry=industry, created_at=NOW)
-    ).inserted_primary_key[0]
+        insert(organizations).values(name=name, industry=industry, created_at=NOW).returning(organizations.c.id)
+    ).scalar_one()
 
 
 def make_contact(
@@ -25,10 +25,10 @@ def make_contact(
     email: str | None = None,
 ) -> int:
     return conn.execute(
-        insert(contacts).values(
-            name=name, status=status, organization_id=organization_id, email=email, created_at=NOW
-        )
-    ).inserted_primary_key[0]
+        insert(contacts)
+        .values(name=name, status=status, organization_id=organization_id, email=email, created_at=NOW)
+        .returning(contacts.c.id)
+    ).scalar_one()
 
 
 def make_deal(

@@ -22,11 +22,20 @@ interface DealCardViewProps extends ComponentProps<'article'> {
 }
 
 export function DealCardView({ deal, today, state = 'idle', className = '', ...rest }: DealCardViewProps) {
-  const classes = ['deal-card', state === 'ghost' ? 'is-ghost' : '', state === 'dragging' ? 'is-dragging' : '', className].filter(Boolean).join(' ');
+  const classes = [
+    'deal-card',
+    state === 'ghost' ? 'is-ghost' : '',
+    state === 'dragging' ? 'is-dragging' : '',
+    className,
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
     <article className={classes} {...rest}>
       <div className="deal-card-name">{deal.name}</div>
-      <div className="deal-card-org">{deal.organization ? deal.organization.name : <MissingLink text="No organization" />}</div>
+      <div className="deal-card-org">
+        {deal.organization ? deal.organization.name : <MissingLink text="No organization" />}
+      </div>
       <div className="deal-card-meta">
         <span className="deal-card-value num">{money(deal.value)}</span>
         <span className="deal-card-chip num">{percent(deal.probability)}</span>

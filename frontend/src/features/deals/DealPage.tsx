@@ -81,7 +81,11 @@ export function DealPage() {
               <dt>Close date</dt>
               <dd>
                 {data.close_date ? <span className="num">{formatDate(data.close_date)}</span> : <NotSet />}
-                {isLate(data, today) ? <Pill tone="late" className="late-tag">Late</Pill> : null}
+                {isLate(data, today) ? (
+                  <Pill tone="late" className="late-tag">
+                    Late
+                  </Pill>
+                ) : null}
               </dd>
             </dl>
           </section>

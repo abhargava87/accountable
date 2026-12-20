@@ -44,7 +44,8 @@ describe('DealForm', () => {
     const user = userEvent.setup();
     // The form's queries refetch on mount, so each GET answers with its own list; the POST answers with the saved deal.
     const fetch = vi.fn(async (url: string, init?: RequestInit) => {
-      const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      const json = (body: unknown, status = 200) =>
+        new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       if (init?.method === 'POST') return json(ORDER, 201);
       if (url.endsWith('/organizations')) return json([ACME]);
       if (url.endsWith('/contacts')) return json([MAYA]);
@@ -62,7 +63,12 @@ describe('DealForm', () => {
     await user.click(screen.getByRole('button', { name: 'Add deal' }));
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
     const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
-    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ value: 0, stage: 'new', probability: 10, close_date: '2027-01-15' });
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({
+      value: 0,
+      stage: 'new',
+      probability: 10,
+      close_date: '2027-01-15',
+    });
   });
 
   it('sets the usual probability when the stage changes, unless the probability was typed', async () => {
@@ -103,7 +109,8 @@ describe('DealForm', () => {
   it('sends no close date for a new open deal left blank, so the server closes it 30 days out', async () => {
     const user = userEvent.setup();
     const fetch = vi.fn(async (url: string, init?: RequestInit) => {
-      const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      const json = (body: unknown, status = 200) =>
+        new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
       if (init?.method === 'POST') return json(ORDER, 201);
       if (url.endsWith('/organizations')) return json([ACME]);
       if (url.endsWith('/contacts')) return json([MAYA]);
@@ -127,7 +134,9 @@ describe('DealForm', () => {
 
   it('asks for a close date on an open deal being edited', async () => {
     const user = userEvent.setup();
-    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    const fetch = vi.fn<typeof globalThis.fetch>(
+      async () => new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }),
+    );
     vi.stubGlobal('fetch', fetch);
     renderForm(ORDER);
     await user.clear(screen.getByLabelText('Close date'));
@@ -139,7 +148,8 @@ describe('DealForm', () => {
   it('saves an edited deal with a blank value as $0', async () => {
     const user = userEvent.setup();
     const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'PATCH') return new Response(JSON.stringify(ORDER), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (init?.method === 'PATCH')
+        return new Response(JSON.stringify(ORDER), { status: 200, headers: { 'Content-Type': 'application/json' } });
       return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetch);
@@ -155,7 +165,8 @@ describe('DealForm', () => {
   it('does not send a close date for a won deal', async () => {
     const user = userEvent.setup();
     const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
-      if (init?.method === 'PATCH') return new Response(JSON.stringify(WON), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      if (init?.method === 'PATCH')
+        return new Response(JSON.stringify(WON), { status: 200, headers: { 'Content-Type': 'application/json' } });
       return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
     });
     vi.stubGlobal('fetch', fetch);

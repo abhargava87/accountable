@@ -39,7 +39,15 @@ export function PanelHead({ title, meta, children }: { title: string; meta?: str
 }
 
 // A record's name, linked to its page. Activities always belong to a contact or a deal.
-export function RecordLink({ recordType, recordId, name }: { recordType: 'contact' | 'deal'; recordId: number | null; name: string | null }) {
+export function RecordLink({
+  recordType,
+  recordId,
+  name,
+}: {
+  recordType: 'contact' | 'deal';
+  recordId: number | null;
+  name: string | null;
+}) {
   if (recordId === null) return <span>{name}</span>;
   const base = recordType === 'contact' ? '/contacts' : '/deals';
   return (

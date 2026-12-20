@@ -216,7 +216,8 @@ def create_deal(conn: Connection, values: dict, now: datetime) -> int:
         close_date = values["close_date"]
     position = len(_column_ids(conn, stage))
     deal_id = conn.execute(
-        insert(deals).values(
+        insert(deals)
+        .values(
             name=values["name"],
             organization_id=values["organization_id"],
             main_contact_id=values["main_contact_id"],
@@ -228,7 +229,8 @@ def create_deal(conn: Connection, values: dict, now: datetime) -> int:
             created_at=now,
             updated_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(deals.c.id)
+    ).scalar_one()
     _promote_contact(conn, values["main_contact_id"], stage, None)
     return deal_id
 
@@ -256,7 +258,8 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, now: datetime) ->
 
 def create_activity(conn: Connection, values: dict, now: datetime) -> int:
     return conn.execute(
-        insert(activities).values(
+        insert(activities)
+        .values(
             kind=values["kind"],
             contact_id=values.get("contact_id"),
             deal_id=values.get("deal_id"),
@@ -266,7 +269,8 @@ def create_activity(conn: Connection, values: dict, now: datetime) -> int:
             done=values.get("done", False),
             created_at=now,
         )
-    ).inserted_primary_key[0]
+        .returning(activities.c.id)
+    ).scalar_one()
 
 
 def is_stage_change(conn: Connection, activity_id: int) -> bool:
@@ -360,21 +364,24 @@ def dashboard(conn: Connection, now: datetime) -> dict:
     strip = []
     for key in OPEN_STAGES:
         row = conn.execute(
-            select(func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value"))
-            .where(deals.c.stage == key)
+            select(
+                func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value")
+            ).where(deals.c.stage == key)
         ).one()
         strip.append({"stage": key, "label": stage_label(key), "count": row.count, "value": row.value})
 
     twelve = _twelve_months(today)
     window_start, window_end = twelve[0], _next_month(twelve[-1])
     won_window = conn.execute(
-        select(func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value"))
-        .where(deals.c.stage == "won", deals.c.close_date >= window_start, deals.c.close_date < window_end)
+        select(func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value")).where(
+            deals.c.stage == "won", deals.c.close_date >= window_start, deals.c.close_date < window_end
+        )
     ).one()
     month_start = _month_start(today.year, today.month)
     won_this_month = conn.execute(
-        select(func.coalesce(func.sum(deals.c.value), 0).label("value"))
-        .where(deals.c.stage == "won", deals.c.close_date >= month_start, deals.c.close_date < _next_month(month_start))
+        select(func.coalesce(func.sum(deals.c.value), 0).label("value")).where(
+            deals.c.stage == "won", deals.c.close_date >= month_start, deals.c.close_date < _next_month(month_start)
+        )
     ).one()
 
     monthly_rows = {
@@ -405,11 +412,12 @@ def dashboard(conn: Connection, now: datetime) -> dict:
     # Each column counts Won deals and open deals at that stage or later. Lost deals are left out (decision 5).
     funnel_values = {}
     for key in FUNNEL_STAGES:
-        included = list(OPEN_STAGES[OPEN_STAGES.index(key):]) if is_open(key) else []
+        included = list(OPEN_STAGES[OPEN_STAGES.index(key) :]) if is_open(key) else []
         included.append("won")
         row = conn.execute(
-            select(func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value"))
-            .where(deals.c.stage.in_(included))
+            select(
+                func.count(deals.c.id).label("count"), func.coalesce(func.sum(deals.c.value), 0).label("value")
+            ).where(deals.c.stage.in_(included))
         ).one()
         funnel_values[key] = (row.count, row.value)
     new_value = funnel_values["new"][1]
@@ -417,9 +425,7 @@ def dashboard(conn: Connection, now: datetime) -> dict:
     for key in FUNNEL_STAGES:
         count, value = funnel_values[key]
         share = round(value * 100 / new_value) if new_value else 0
-        funnel.append(
-            {"stage": key, "label": stage_label(key), "count": count, "value": value, "share": share}
-        )
+        funnel.append({"stage": key, "label": stage_label(key), "count": count, "value": value, "share": share})
 
     follow_up_rows = conn.execute(
         select(
@@ -433,8 +439,9 @@ def dashboard(conn: Connection, now: datetime) -> dict:
             deals.c.name.label("deal_name"),
         )
         .select_from(
-            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-            .outerjoin(deals, activities.c.deal_id == deals.c.id)
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+                deals, activities.c.deal_id == deals.c.id
+            )
         )
         .where(
             activities.c.follow_up_date.is_not(None),
@@ -457,8 +464,9 @@ def dashboard(conn: Connection, now: datetime) -> dict:
             deals.c.name.label("deal_name"),
         )
         .select_from(
-            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id)
-            .outerjoin(deals, activities.c.deal_id == deals.c.id)
+            activities.outerjoin(contacts, activities.c.contact_id == contacts.c.id).outerjoin(
+                deals, activities.c.deal_id == deals.c.id
+            )
         )
         .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
         .limit(RECENT_ACTIVITY_LIMIT)
@@ -501,8 +509,6 @@ def _record_entry(row, today: date) -> dict:
     return entry
 
 
-
-
 # --- Link counts for the delete confirmation (2.3) ------------------------------------------
 
 
@@ -523,5 +529,7 @@ def delete_counts(conn: Connection, kind: str, record_id: int) -> dict:
             "activities": _count(conn, select(func.count(activities.c.id)).where(activities.c.contact_id == record_id)),
         }
     if kind == "deal":
-        return {"activities": _count(conn, select(func.count(activities.c.id)).where(activities.c.deal_id == record_id))}
+        return {
+            "activities": _count(conn, select(func.count(activities.c.id)).where(activities.c.deal_id == record_id))
+        }
     return {}

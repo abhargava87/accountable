@@ -19,19 +19,21 @@ export async function resetSampleData(): Promise<void> {
 
 export const test = base.extend<{ resetData: void }>({
   resetData: [
-    async ({}, use) => {
+    // Playwright requires an object pattern as the first argument, even an empty one, when a fixture has no dependencies.
+    // eslint-disable-next-line no-empty-pattern
+    async ({}, provide) => {
       await resetSampleData();
-      await use();
+      await provide();
     },
     { auto: true },
   ],
-  page: async ({ page }, use) => {
+  page: async ({ page }, provide) => {
     const problems: string[] = [];
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(`console: ${message.text()} at ${message.location().url}`);
     });
     page.on('pageerror', (error) => problems.push(`page error: ${error.message}`));
-    await use(page);
+    await provide(page);
     expect(problems, 'console errors on the page').toEqual([]);
   },
 });

@@ -62,7 +62,10 @@ def test_an_open_deal_without_a_close_date_closes_30_days_out(client, org_and_co
 def test_a_deal_needs_an_organization_and_a_main_contact(client):
     response = client.post("/api/deals", json={"name": "Orphan", "value": 1, "close_date": "2027-03-01"})
     assert response.status_code == 422
-    assert messages(response) == {"organization_id": "Choose an organization.", "main_contact_id": "Choose a main contact."}
+    assert messages(response) == {
+        "organization_id": "Choose an organization.",
+        "main_contact_id": "Choose a main contact.",
+    }
 
 
 def test_a_deal_needs_only_a_name_and_its_links(client, org_and_contact):
@@ -92,7 +95,13 @@ def test_a_value_is_whole_dollars_zero_or_more(client, org_and_contact, value):
     org, contact = org_and_contact
     response = client.post(
         "/api/deals",
-        json={"name": "Bad value", "organization_id": org, "main_contact_id": contact, "value": value, "close_date": "2027-03-01"},
+        json={
+            "name": "Bad value",
+            "organization_id": org,
+            "main_contact_id": contact,
+            "value": value,
+            "close_date": "2027-03-01",
+        },
     )
     assert messages(response) == {"value": "Enter a whole dollar amount, zero or more."}
 
@@ -102,7 +111,14 @@ def test_a_probability_is_a_whole_number_from_0_to_100(client, org_and_contact, 
     org, contact = org_and_contact
     response = client.post(
         "/api/deals",
-        json={"name": "Bad", "organization_id": org, "main_contact_id": contact, "value": 1, "close_date": "2027-03-01", "probability": probability},
+        json={
+            "name": "Bad",
+            "organization_id": org,
+            "main_contact_id": contact,
+            "value": 1,
+            "close_date": "2027-03-01",
+            "probability": probability,
+        },
     )
     assert messages(response) == {"probability": "Enter a whole number from 0 to 100."}
 
@@ -111,7 +127,13 @@ def test_a_date_must_be_a_real_date(client, org_and_contact):
     org, contact = org_and_contact
     response = client.post(
         "/api/deals",
-        json={"name": "Bad date", "organization_id": org, "main_contact_id": contact, "value": 1, "close_date": "2026-02-30"},
+        json={
+            "name": "Bad date",
+            "organization_id": org,
+            "main_contact_id": contact,
+            "value": 1,
+            "close_date": "2026-02-30",
+        },
     )
     assert messages(response) == {"close_date": "Enter a valid date."}
 
@@ -167,7 +189,7 @@ def test_a_main_contact_must_exist(client, org_and_contact):
 def test_move_places_the_deal_in_its_new_column_at_the_drop_position(client, org_and_contact):
     org, contact = org_and_contact
     a = _deal(client, org, contact, name="A")
-    b = _deal(client, org, contact, name="B")
+    _deal(client, org, contact, name="B")
     c = _deal(client, org, contact, name="C")
     moved = client.post(f"/api/deals/{c['id']}/move", json={"stage": "new", "position": 0}).json()
     assert moved["position"] == 0

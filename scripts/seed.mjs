@@ -7,7 +7,9 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const child = spawn('uv', ['run', 'python', '-m', 'backend.seed'], { cwd: root, env: process.env, stdio: 'inherit' });
 
 child.on('error', (error) => {
-  console.error(error.code === 'ENOENT' ? "uv isn't installed. Install it first; docs/STATUS.md has the steps." : error.message);
+  console.error(
+    error.code === 'ENOENT' ? "uv isn't installed. Install it first; docs/STATUS.md has the steps." : error.message,
+  );
   process.exit(1);
 });
 child.on('exit', (code) => process.exit(code ?? 1));

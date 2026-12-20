@@ -10,7 +10,6 @@ from datetime import date, datetime, time, timedelta
 
 from sqlalchemy import Connection, Engine, delete, insert
 
-from backend import clock
 from backend.db import get_engine
 from backend.rules import STAGE_CHANGE, stage_change_text, usual_probability
 from backend.tables import activities, contacts, deals, metadata, organizations
@@ -92,36 +91,124 @@ DEALS = [
 # Follow-ups due in the next 7 days: 4. Overdue: 2. Done: 4.
 ACTIVITIES = [
     ("contact", "Jane Smith", "call", "Walked the Acme plant with Jane. Two lines need new drives.", 12, None, False),
-    ("deal", "Acme line upgrade", "note", "Sign-off on the line upgrade. Procurement wants the revised schedule.", 14, None, False),
+    (
+        "deal",
+        "Acme line upgrade",
+        "note",
+        "Sign-off on the line upgrade. Procurement wants the revised schedule.",
+        14,
+        None,
+        False,
+    ),
     ("contact", "Raj Patel", "email", "Sent Raj the store fit-out drawings and the revised quote.", 9, 3, False),
-    ("deal", "Bluebird fleet software", "call", "Fleet software kickoff with Lena. Agreed a six-week pilot.", 75, None, False),
-    ("contact", "Lena Fischer", "email", "Thanked Lena for the signed order and shared the onboarding plan.", 70, None, False),
-    ("deal", "Kestrel solar survey", "note", "Solar survey report sent. They decided to hold for budget.", 55, None, False),
-    ("deal", "Lumen office refit", "call", "Lumen confirmed the refit. Chloe asked for the schedule in writing.", 88, None, False),
+    (
+        "deal",
+        "Bluebird fleet software",
+        "call",
+        "Fleet software kickoff with Lena. Agreed a six-week pilot.",
+        75,
+        None,
+        False,
+    ),
+    (
+        "contact",
+        "Lena Fischer",
+        "email",
+        "Thanked Lena for the signed order and shared the onboarding plan.",
+        70,
+        None,
+        False,
+    ),
+    (
+        "deal",
+        "Kestrel solar survey",
+        "note",
+        "Solar survey report sent. They decided to hold for budget.",
+        55,
+        None,
+        False,
+    ),
+    (
+        "deal",
+        "Lumen office refit",
+        "call",
+        "Lumen confirmed the refit. Chloe asked for the schedule in writing.",
+        88,
+        None,
+        False,
+    ),
     ("contact", "Marcus Chen", "call", "Marcus wants a proof of concept before the billing module.", 3, 4, False),
-    ("deal", "Harbor billing module", "note", "Billing module scope agreed in principle. Waiting on their CFO.", 26, None, False),
+    (
+        "deal",
+        "Harbor billing module",
+        "note",
+        "Billing module scope agreed in principle. Waiting on their CFO.",
+        26,
+        None,
+        False,
+    ),
     ("contact", "Priya Nair", "email", "Priya asked for a pricing sheet for the pilot.", 6, -2, False),
     ("deal", "Summit support renewal", "call", "Renewal call with Maya. She wants a two-year term.", 30, None, False),
     ("contact", "Tom Okafor", "note", "Tom mentioned a second catering site opening next spring.", 20, 14, False),
     ("deal", "Juniper wholesale order", "email", "Asked Tom for a decision date on the wholesale order.", 4, -5, False),
     ("contact", "Sofia Alvarez", "call", "Sofia wants a studio tour before she commits.", 2, 2, False),
-    ("deal", "Bluebird route planning", "note", "Route planning demo was well received. Lena will bring in her ops team.", 8, 6, False),
+    (
+        "deal",
+        "Bluebird route planning",
+        "note",
+        "Route planning demo was well received. Lena will bring in her ops team.",
+        8,
+        6,
+        False,
+    ),
     ("contact", "Hannah Brooks", "email", "Hannah confirmed the spare parts list is with finance.", 1, None, False),
     ("deal", "Harbor patient app", "call", "Harbor patient app: security review next week.", 10, None, False),
     ("contact", "Omar Haddad", "note", "Omar will check the winter range with the store managers.", 5, None, False),
     ("contact", "Grace Liu", "call", "Grace asked about telematics. Follow up after the depot visit.", 17, 20, False),
     ("deal", "Juniper catering contract", "note", "Catering contract renewed for another year.", 140, None, False),
-    ("deal", "Kestrel metering pilot", "call", "Kestrel finance asked for a three-year view of the metering pilot.", 240, None, False),
+    (
+        "deal",
+        "Kestrel metering pilot",
+        "call",
+        "Kestrel finance asked for a three-year view of the metering pilot.",
+        240,
+        None,
+        False,
+    ),
     ("deal", "Juniper pop-up cafe", "email", "Pop-up cafe menu agreed with the Juniper team.", 200, None, False),
-    ("deal", "Kestrel metering pilot", "note", "Quarterly check-in with Ben. Pilot results look good.", 180, None, False),
-    ("contact", "Maya Singh", "call", "Maya: support renewal signed. Thanks for the quick turnaround.", 215, None, False),
+    (
+        "deal",
+        "Kestrel metering pilot",
+        "note",
+        "Quarterly check-in with Ben. Pilot results look good.",
+        180,
+        None,
+        False,
+    ),
+    (
+        "contact",
+        "Maya Singh",
+        "call",
+        "Maya: support renewal signed. Thanks for the quick turnaround.",
+        215,
+        None,
+        False,
+    ),
     ("contact", "Ben Carter", "email", "Ben asked for the metering pilot invoice schedule.", 60, -6, True),
     ("contact", "Daniel Kim", "call", "Daniel wants to revisit the grid sensors in the new year.", 44, 14, False),
     ("contact", "Lucas Moreau", "note", "Lucas asked about the tasting event. Send the cafe brochure.", 42, -3, True),
     ("contact", "Noah Wright", "email", "Noah sent the depot signage survey results.", 33, -14, True),
     ("contact", "Amara Johnson", "call", "Amara asked for a product walkthrough next month.", 25, 30, False),
     ("deal", "Summit team licences", "note", "Team licence count confirmed at 40 seats.", 16, -20, True),
-    ("deal", "Northwind loyalty platform", "email", "Negotiation paused until the autumn budget is set.", 11, None, False),
+    (
+        "deal",
+        "Northwind loyalty platform",
+        "email",
+        "Negotiation paused until the autumn budget is set.",
+        11,
+        None,
+        False,
+    ),
     ("contact", "Isabel Ruiz", "call", "Isabel shared the store refresh photos for the case study.", 290, None, False),
     ("contact", "Amara Johnson", "email", "Amara's team is reviewing the analytics add-on.", 100, None, False),
     ("contact", "Ethan Brown", "note", "Ethan asked for a patient app demo for the clinic managers.", 9, 12, False),
@@ -144,17 +231,24 @@ def fill(conn: Connection, today: date, now: datetime) -> dict:
     for name, website, industry, notes in ORGANIZATIONS:
         org_ids.append(
             conn.execute(
-                insert(organizations).values(
-                    name=name, website=website, industry=industry, notes=notes, created_at=_at(today - timedelta(days=400), 9)
+                insert(organizations)
+                .values(
+                    name=name,
+                    website=website,
+                    industry=industry,
+                    notes=notes,
+                    created_at=_at(today - timedelta(days=400), 9),
                 )
-            ).inserted_primary_key[0]
+                .returning(organizations.c.id)
+            ).scalar_one()
         )
     won_contacts = {deal[2] for deal in DEALS if deal[4][-1] == "won"}
     contact_ids = []
     for index, (name, email, phone, title, org, status) in enumerate(CONTACTS):
         contact_ids.append(
             conn.execute(
-                insert(contacts).values(
+                insert(contacts)
+                .values(
                     name=name,
                     email=email,
                     phone=phone,
@@ -163,7 +257,8 @@ def fill(conn: Connection, today: date, now: datetime) -> dict:
                     status=_sample_status(index, status, won_contacts),
                     created_at=_at(today - timedelta(days=300 - index), 10),
                 )
-            ).inserted_primary_key[0]
+                .returning(contacts.c.id)
+            ).scalar_one()
         )
 
     positions: dict[str, int] = {}
@@ -175,7 +270,8 @@ def fill(conn: Connection, today: date, now: datetime) -> dict:
         position = positions.get(stage, 0)
         positions[stage] = position + 1
         deal_id = conn.execute(
-            insert(deals).values(
+            insert(deals)
+            .values(
                 name=name,
                 organization_id=org_ids[org],
                 main_contact_id=contact_ids[contact],
@@ -187,7 +283,8 @@ def fill(conn: Connection, today: date, now: datetime) -> dict:
                 created_at=_at(created, 9),
                 updated_at=_at(min(close, today), 9),
             )
-        ).inserted_primary_key[0]
+            .returning(deals.c.id)
+        ).scalar_one()
         deal_ids.append(deal_id)
         # Stage change entries, one for each move, spread from creation to the close or today.
         end = min(close, today)

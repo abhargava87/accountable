@@ -40,7 +40,14 @@ def test_a_deal_marked_won_changes_the_tiles(client):
     contact = client.post("/api/contacts", json={"name": "Jane", "organization_id": org["id"]}).json()
     deal = client.post(
         "/api/deals",
-        json={"name": "Line", "organization_id": org["id"], "main_contact_id": contact["id"], "value": 48000, "close_date": "2027-03-01", "stage": "negotiation"},
+        json={
+            "name": "Line",
+            "organization_id": org["id"],
+            "main_contact_id": contact["id"],
+            "value": 48000,
+            "close_date": "2027-03-01",
+            "stage": "negotiation",
+        },
     ).json()
     before = client.get("/api/dashboard").json()
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"})

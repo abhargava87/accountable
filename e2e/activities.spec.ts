@@ -43,7 +43,12 @@ test('ticking the Done checkbox on a follow-up marks it done, and it stays after
   await expect(entry).toContainText('Done');
   await expect(entry).not.toContainText('Follow-up');
   await page.reload();
-  await expect(page.locator('ol.timeline li').filter({ hasText: 'Sent Raj the store fit-out drawings' }).getByRole('checkbox', { name: 'Done' })).toBeChecked();
+  await expect(
+    page
+      .locator('ol.timeline li')
+      .filter({ hasText: 'Sent Raj the store fit-out drawings' })
+      .getByRole('checkbox', { name: 'Done' }),
+  ).toBeChecked();
 });
 
 test('edit an activity, mark it done, and the change survives a reload', async ({ page }) => {
@@ -72,7 +77,9 @@ test('delete an activity asks first', async ({ page }) => {
   await expect(entry).toBeVisible();
   await entry.getByRole('button', { name: 'Delete activity' }).click();
   await dialog.getByRole('button', { name: 'Delete', exact: true }).click();
-  await expect(page.locator('ol.timeline li').filter({ hasText: 'Sent Raj the store fit-out drawings' })).toHaveCount(0);
+  await expect(page.locator('ol.timeline li').filter({ hasText: 'Sent Raj the store fit-out drawings' })).toHaveCount(
+    0,
+  );
 });
 
 test('stage change entries are read only', async ({ page }) => {

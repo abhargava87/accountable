@@ -77,7 +77,10 @@ export function useOrganizations() {
 }
 
 export function useOrganization(id: number) {
-  return useQuery({ queryKey: keys.organization(id), queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  return useQuery({
+    queryKey: keys.organization(id),
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 }
 
 export function useContacts() {

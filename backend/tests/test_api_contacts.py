@@ -52,9 +52,23 @@ def test_the_detail_has_the_organization_the_deals_and_the_timeline(client):
     contact = _create(client, organization_id=org["id"])
     deal = client.post(
         "/api/deals",
-        json={"name": "Line upgrade", "organization_id": org["id"], "main_contact_id": contact["id"], "value": 5000, "close_date": "2027-03-01"},
+        json={
+            "name": "Line upgrade",
+            "organization_id": org["id"],
+            "main_contact_id": contact["id"],
+            "value": 5000,
+            "close_date": "2027-03-01",
+        },
     ).json()
-    client.post("/api/activities", json={"kind": "call", "contact_id": contact["id"], "description": "Intro call", "occurred_at": "2026-12-10T09:00"})
+    client.post(
+        "/api/activities",
+        json={
+            "kind": "call",
+            "contact_id": contact["id"],
+            "description": "Intro call",
+            "occurred_at": "2026-12-10T09:00",
+        },
+    )
     detail = client.get(f"/api/contacts/{contact['id']}").json()
     assert detail["organization"]["name"] == "Acme Corp"
     assert [d["id"] for d in detail["deals"]] == [deal["id"]]
@@ -65,7 +79,13 @@ def test_the_timeline_includes_the_deals_entries_with_the_deal_name(client):
     contact = _create(client)
     deal = client.post(
         "/api/deals",
-        json={"name": "Line upgrade", "organization_id": client.post("/api/organizations", json={"name": "Acme"}).json()["id"], "main_contact_id": contact["id"], "value": 1, "close_date": "2027-03-01"},
+        json={
+            "name": "Line upgrade",
+            "organization_id": client.post("/api/organizations", json={"name": "Acme"}).json()["id"],
+            "main_contact_id": contact["id"],
+            "value": 1,
+            "close_date": "2027-03-01",
+        },
     ).json()
     client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified"})
     timeline = client.get(f"/api/contacts/{contact['id']}").json()["timeline"]
@@ -76,7 +96,9 @@ def test_the_timeline_includes_the_deals_entries_with_the_deal_name(client):
 def test_patch_updates_the_status_and_clears_the_organization(client):
     org = client.post("/api/organizations", json={"name": "Acme"}).json()
     contact = _create(client, organization_id=org["id"])
-    updated = client.patch(f"/api/contacts/{contact['id']}", json={"status": "qualified", "organization_id": None}).json()
+    updated = client.patch(
+        f"/api/contacts/{contact['id']}", json={"status": "qualified", "organization_id": None}
+    ).json()
     assert updated["status"] == "qualified"
     assert updated["organization"] is None
 
@@ -91,7 +113,9 @@ def test_delete_removes_the_contacts_own_activities_only(client):
     assert [e["description"] for e in client.get(f"/api/contacts/{other['id']}").json()["timeline"]] == ["Sam's"]
 
 
-@pytest.mark.parametrize("method,path", [("get", "/api/contacts/999"), ("patch", "/api/contacts/999"), ("delete", "/api/contacts/999")])
+@pytest.mark.parametrize(
+    "method,path", [("get", "/api/contacts/999"), ("patch", "/api/contacts/999"), ("delete", "/api/contacts/999")]
+)
 def test_a_missing_contact_is_404(client, method, path):
     kwargs = {"json": {"name": "Ghost"}} if method == "patch" else {}
     response = getattr(client, method)(path, **kwargs)

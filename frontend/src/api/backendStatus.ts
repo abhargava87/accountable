@@ -20,5 +20,9 @@ function subscribe(listener: () => void): () => void {
 }
 
 export function useBackendDown(): boolean {
-  return useSyncExternalStore(subscribe, () => down, () => false);
+  return useSyncExternalStore(
+    subscribe,
+    () => down,
+    () => false,
+  );
 }

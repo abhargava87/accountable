@@ -6,7 +6,19 @@ import { PanelHead } from './shared';
 type Month = Dashboard['monthly'][number];
 
 // A chart card with its table-view twin (dataviz: every chart has one). The toggle sits beside the meta text.
-export function ChartPanel({ title, meta, label, chart, table }: { title: string; meta: string; label: string; chart: ReactNode; table: ReactNode }) {
+export function ChartPanel({
+  title,
+  meta,
+  label,
+  chart,
+  table,
+}: {
+  title: string;
+  meta: string;
+  label: string;
+  chart: ReactNode;
+  table: ReactNode;
+}) {
   const [showTable, setShowTable] = useState(false);
   return (
     <section className="panel" aria-label={title}>
@@ -15,7 +27,13 @@ export function ChartPanel({ title, meta, label, chart, table }: { title: string
           {showTable ? 'Show as chart' : 'Show as table'}
         </button>
       </PanelHead>
-      {showTable ? table : <div role="img" aria-label={label}>{chart}</div>}
+      {showTable ? (
+        table
+      ) : (
+        <div role="img" aria-label={label}>
+          {chart}
+        </div>
+      )}
     </section>
   );
 }

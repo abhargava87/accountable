@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from datetime import date, datetime
-from typing import Annotated, Any
+from typing import Annotated, Any, LiteralString
 
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationInfo, field_validator
@@ -37,7 +37,7 @@ def _whole_number(value: Any) -> int | None:
     return None
 
 
-def _required_text(message: str):
+def _required_text(message: LiteralString):
     def check(value: Any) -> str | None:
         if _is_blank(value):
             raise PydanticCustomError("missing", message)
@@ -59,7 +59,7 @@ def _email(value: Any) -> str | None:
     return text
 
 
-def _dollars(message: str, blank_is_zero: bool = False):
+def _dollars(message: LiteralString, blank_is_zero: bool = False):
     def check(value: Any) -> int | None:
         if blank_is_zero and (value is None or value == ""):
             return 0
@@ -71,7 +71,7 @@ def _dollars(message: str, blank_is_zero: bool = False):
     return Annotated[int | None, BeforeValidator(check)]
 
 
-def _percent(message: str, required: bool):
+def _percent(message: LiteralString, required: bool):
     def check(value: Any) -> int | None:
         if value is None or value == "":
             if required:
@@ -85,7 +85,7 @@ def _percent(message: str, required: bool):
     return Annotated[int | None, BeforeValidator(check)]
 
 
-def _date(message: str, required: bool):
+def _date(message: LiteralString, required: bool):
     def check(value: Any) -> date | None:
         if value is None or value == "":
             if required:
@@ -123,7 +123,7 @@ def _datetime(required: bool):
     return Annotated[datetime | None, BeforeValidator(check)]
 
 
-def _ref(message: str, required: bool):
+def _ref(message: LiteralString, required: bool):
     def check(value: Any) -> int | None:
         if value is None or value == "":
             if required:
@@ -137,7 +137,7 @@ def _ref(message: str, required: bool):
     return Annotated[int | None, BeforeValidator(check)]
 
 
-def _choice(options: tuple[str, ...], message: str):
+def _choice(options: tuple[str, ...], message: LiteralString):
     def check(value: Any) -> str | None:
         if value not in options:
             raise PydanticCustomError("choice", message)
@@ -273,7 +273,8 @@ class ActivityPatch(BaseModel):
     description: DescriptionField = None
     occurred_at: RequiredDateTime = None
     follow_up_date: OptionalDate = None
-    done: bool = None
+    # The default is never written: the router only saves the fields that were sent, so leaving this out changes nothing.
+    done: bool = False
 
 
 def field_error(field: str, message: str) -> RequestValidationError:

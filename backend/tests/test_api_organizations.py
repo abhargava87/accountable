@@ -53,7 +53,13 @@ def test_delete_keeps_the_contacts_and_deals_without_the_organization(client):
     contact = client.post("/api/contacts", json={"name": "Jane", "organization_id": org["id"]}).json()
     deal = client.post(
         "/api/deals",
-        json={"name": "Deal", "organization_id": org["id"], "main_contact_id": contact["id"], "value": 1, "close_date": "2027-03-01"},
+        json={
+            "name": "Deal",
+            "organization_id": org["id"],
+            "main_contact_id": contact["id"],
+            "value": 1,
+            "close_date": "2027-03-01",
+        },
     ).json()
     assert client.delete(f"/api/organizations/{org['id']}").status_code == 204
     assert client.get(f"/api/contacts/{contact['id']}").json()["organization"] is None
@@ -61,7 +67,10 @@ def test_delete_keeps_the_contacts_and_deals_without_the_organization(client):
     assert client.get("/api/organizations").json() == []
 
 
-@pytest.mark.parametrize("method,path", [("get", "/api/organizations/999"), ("patch", "/api/organizations/999"), ("delete", "/api/organizations/999")])
+@pytest.mark.parametrize(
+    "method,path",
+    [("get", "/api/organizations/999"), ("patch", "/api/organizations/999"), ("delete", "/api/organizations/999")],
+)
 def test_a_missing_organization_is_404(client, method, path):
     kwargs = {"json": {"name": "Ghost"}} if method == "patch" else {}
     response = getattr(client, method)(path, **kwargs)

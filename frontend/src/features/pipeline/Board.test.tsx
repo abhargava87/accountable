@@ -23,12 +23,23 @@ function deal(overrides: Partial<Deal> & Pick<Deal, 'id' | 'name' | 'stage'>): D
 
 const DEALS: Deal[] = [
   deal({ id: 1, name: 'Renewal', stage: 'proposal', value: 12500, probability: 50, close_date: '2027-01-08' }),
-  deal({ id: 2, name: 'Pilot', stage: 'new', value: 8000, probability: 10, close_date: '2026-12-10', organization: null }),
+  deal({
+    id: 2,
+    name: 'Pilot',
+    stage: 'new',
+    value: 8000,
+    probability: 10,
+    close_date: '2026-12-10',
+    organization: null,
+  }),
   deal({ id: 3, name: 'Store fit-out', stage: 'won', value: 20000, probability: 100, close_date: '2026-12-02' }),
   deal({ id: 4, name: 'Old quote', stage: 'lost', value: 5000, probability: 0, close_date: '2026-11-04' }),
 ];
 
-function renderBoard(deals: Deal[] = DEALS, onMove: (move: MoveInput) => Promise<unknown> = () => new Promise(() => {})) {
+function renderBoard(
+  deals: Deal[] = DEALS,
+  onMove: (move: MoveInput) => Promise<unknown> = () => new Promise(() => {}),
+) {
   return renderWithData(<Board deals={deals} stages={STAGES} today={TODAY} onMove={onMove} onAddDeal={vi.fn()} />);
 }
 
@@ -114,7 +125,9 @@ describe('Board', () => {
     await user.keyboard('{ArrowRight}');
     await user.keyboard(' ');
     expect(await screen.findByRole('alert')).toHaveTextContent("The move didn't save. Deal not found.");
-    await waitFor(() => expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument(),
+    );
     expect(within(column('Negotiation')).queryByRole('button', { name: /Renewal/ })).not.toBeInTheDocument();
   });
 
@@ -139,7 +152,9 @@ describe('Board', () => {
 
     failFirstSave(new Error('Deal not found.'));
     expect(await screen.findByRole('alert')).toHaveTextContent("The move didn't save. Deal not found.");
-    await waitFor(() => expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument());
+    await waitFor(() =>
+      expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument(),
+    );
     expect(within(column('Negotiation')).queryByRole('button', { name: /Renewal/ })).not.toBeInTheDocument();
     expect(within(column('Qualified')).getByRole('button', { name: /Pilot/ })).toBeInTheDocument();
   });

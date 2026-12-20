@@ -1,17 +1,17 @@
 /* Brand colors, radii and type (spec 3.5). Light mode only in the MVP. */
 :root {
-  --color-page: #F0F4F5;
-  --color-panel: #FFFFFF;
-  --color-ink: #073B4C;
+  --color-page: #f0f4f5;
+  --color-panel: #ffffff;
+  --color-ink: #073b4c;
   --color-muted: rgba(7, 59, 76, 0.7);
-  --color-mist: #CDD8DB;
+  --color-mist: #cdd8db;
   --color-tint: rgba(7, 59, 76, 0.06);
-  --color-sea: #06D6A0;
-  --color-marigold: #FFC145;
-  --color-coral: #F78C6B;
-  --color-cerulean: #118AB2;
-  --color-raspberry: #EF476F;
-  --color-white: #FFFFFF;
+  --color-sea: #06d6a0;
+  --color-marigold: #ffc145;
+  --color-coral: #f78c6b;
+  --color-cerulean: #118ab2;
+  --color-raspberry: #ef476f;
+  --color-white: #ffffff;
   --color-lost: rgba(7, 59, 76, 0.15);
   --color-lead: rgba(7, 59, 76, 0.12);
   --color-overlay: rgba(7, 59, 76, 0.35);

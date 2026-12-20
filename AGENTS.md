@@ -15,6 +15,8 @@ When a change alters how the product works, update `docs/spec.md` in the same ch
 
 ## Tests
 
-Run `npm test` before you call a change done. It runs every unit test (Vitest and pytest), every API test (pytest) and every end-to-end test (Playwright, which needs the installed Google Chrome). It runs all of them even when one fails, then exits 1 if any failed. Fix the failure; don't skip or delete a test to make it pass.
+Run `npm run check` before you call a change done. It runs the formatting, lint, complexity, type and secret checks, then `npm test`. `npm test` runs every test (Vitest, pytest and Playwright, which needs the installed Google Chrome). `npm run check` runs all of its checks even when one fails, then exits 1 if any failed. `npm run check:quick` is the same without the end-to-end tests. `npm run format` fixes the formatting.
+
+Fix what the checks find. Don't skip or delete a test, and don't weaken a rule or add a suppression to make a check pass.
 
 Update `docs/STATUS.md` when you finish a piece of work

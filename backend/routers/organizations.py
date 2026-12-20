@@ -25,9 +25,9 @@ def list_organizations() -> list[dict]:
 def create_organization(body: OrganizationIn) -> dict:
     with get_engine().begin() as conn:
         new_id = conn.execute(
-            insert(organizations).values(**body.model_dump(), created_at=clock.now())
-        ).inserted_primary_key[0]
-        return one(organization_rows(conn, organizations.c.id == new_id))
+            insert(organizations).values(**body.model_dump(), created_at=clock.now()).returning(organizations.c.id)
+        ).scalar_one()
+        return organization_rows(conn, organizations.c.id == new_id)[0]
 
 
 @router.get("/{organization_id}")
@@ -49,7 +49,7 @@ def update_organization(organization_id: int, body: OrganizationPatch) -> dict:
         changes = body.model_dump(exclude_unset=True)
         if changes:
             conn.execute(update(organizations).where(organizations.c.id == organization_id).values(**changes))
-        return one(organization_rows(conn, organizations.c.id == organization_id))
+        return organization_rows(conn, organizations.c.id == organization_id)[0]
 
 
 @router.delete("/{organization_id}", status_code=204)

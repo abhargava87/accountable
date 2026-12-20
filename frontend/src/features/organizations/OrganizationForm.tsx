@@ -1,5 +1,6 @@
 // Add or edit an organization (spec 2.1). Name is required. The dialog is mounted only while it is open,
 // so every open starts from the record's current values.
+import type { FieldErrors, UseFormRegister } from 'react-hook-form';
 import { useForm } from 'react-hook-form';
 import { useCreateOrganization, useUpdateOrganization } from '../../api/queries';
 import type { Organization } from '../../api/types';
@@ -22,6 +23,24 @@ interface OrganizationFormProps {
   organization: Organization | null;
 }
 
+function valuesOf(organization: Organization | null): Values {
+  return {
+    name: organization?.name ?? '',
+    website: organization?.website ?? '',
+    industry: organization?.industry ?? '',
+    notes: organization?.notes ?? '',
+  };
+}
+
+function trimmed(values: Values): Values {
+  return {
+    name: values.name.trim(),
+    website: values.website.trim(),
+    industry: values.industry.trim(),
+    notes: values.notes.trim(),
+  };
+}
+
 export function OrganizationForm({ onClose, organization }: OrganizationFormProps) {
   const editing = organization !== null;
   const create = useCreateOrganization();
@@ -31,25 +50,12 @@ export function OrganizationForm({ onClose, organization }: OrganizationFormProp
     handleSubmit,
     setError,
     formState: { errors },
-  } = useForm<Values>({
-    defaultValues: {
-      name: organization?.name ?? '',
-      website: organization?.website ?? '',
-      industry: organization?.industry ?? '',
-      notes: organization?.notes ?? '',
-    },
-  });
+  } = useForm<Values>({ defaultValues: valuesOf(organization) });
 
   const submit = handleSubmit(async (values) => {
-    const body = {
-      name: values.name.trim(),
-      website: values.website.trim(),
-      industry: values.industry.trim(),
-      notes: values.notes.trim(),
-    };
     try {
-      if (editing) await update.mutateAsync(body);
-      else await create.mutateAsync(body);
+      if (editing) await update.mutateAsync(trimmed(values));
+      else await create.mutateAsync(trimmed(values));
       onClose();
     } catch (error) {
       const root = applyServerErrors(error, setError);
@@ -65,20 +71,32 @@ export function OrganizationForm({ onClose, organization }: OrganizationFormProp
             {errors.root.message}
           </p>
         ) : null}
-        <Field label="Name" error={errors.name?.message}>
-          <input type="text" {...register('name', { validate: (value) => !isBlank(value) || MESSAGES.name })} />
-        </Field>
-        <Field label="Website" error={errors.website?.message}>
-          <input type="text" {...register('website')} />
-        </Field>
-        <Field label="Industry" error={errors.industry?.message}>
-          <input type="text" {...register('industry')} />
-        </Field>
-        <Field label="Notes" error={errors.notes?.message}>
-          <textarea rows={4} {...register('notes')} />
-        </Field>
-        <FormFooter onCancel={onClose} submitLabel={editing ? 'Save' : 'Add organization'} pending={create.isPending || update.isPending} />
+        <OrganizationFields register={register} errors={errors} />
+        <FormFooter
+          onCancel={onClose}
+          submitLabel={editing ? 'Save' : 'Add organization'}
+          pending={create.isPending || update.isPending}
+        />
       </form>
     </Dialog>
+  );
+}
+
+function OrganizationFields({ register, errors }: { register: UseFormRegister<Values>; errors: FieldErrors<Values> }) {
+  return (
+    <>
+      <Field label="Name" error={errors.name?.message}>
+        <input type="text" {...register('name', { validate: (value) => !isBlank(value) || MESSAGES.name })} />
+      </Field>
+      <Field label="Website" error={errors.website?.message}>
+        <input type="text" {...register('website')} />
+      </Field>
+      <Field label="Industry" error={errors.industry?.message}>
+        <input type="text" {...register('industry')} />
+      </Field>
+      <Field label="Notes" error={errors.notes?.message}>
+        <textarea rows={4} {...register('notes')} />
+      </Field>
+    </>
   );
 }

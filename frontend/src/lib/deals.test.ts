@@ -14,7 +14,9 @@ const STAGES: StageInfo[] = [
   { key: 'lost', label: 'Lost', open: false, probability: 0 },
 ];
 
-function deal(overrides: Partial<Deal> & Pick<Deal, 'id' | 'stage' | 'value' | 'probability' | 'close_date' | 'position'>): Deal {
+function deal(
+  overrides: Partial<Deal> & Pick<Deal, 'id' | 'stage' | 'value' | 'probability' | 'close_date' | 'position'>,
+): Deal {
   return {
     name: `Deal ${overrides.id}`,
     organization: null,
@@ -42,7 +44,9 @@ describe('late deals (R7)', () => {
   });
 
   it('never flags a deal due today, or a won or lost deal', () => {
-    expect(isLate(deal({ id: 9, stage: 'negotiation', value: 1, probability: 75, close_date: TODAY, position: 0 }), TODAY)).toBe(false);
+    expect(
+      isLate(deal({ id: 9, stage: 'negotiation', value: 1, probability: 75, close_date: TODAY, position: 0 }), TODAY),
+    ).toBe(false);
     expect(isLate(FIXTURE[5], TODAY)).toBe(false);
     expect(isLate(FIXTURE[6], TODAY)).toBe(false);
   });
@@ -92,7 +96,12 @@ describe('applying a move locally', () => {
 
   it('keeps a late deal late when it moves between open stages', () => {
     const moved = applyMove(FIXTURE, STAGES, 4, 'negotiation', 0, TODAY);
-    expect(isLate(moved.find((d) => d.id === 4)!, TODAY)).toBe(true);
+    expect(
+      isLate(
+        moved.find((d) => d.id === 4)!,
+        TODAY,
+      ),
+    ).toBe(true);
   });
 
   it('sets the close date to today when a deal is won, and clears its late flag', () => {
