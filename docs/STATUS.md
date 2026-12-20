@@ -1,8 +1,8 @@
-Spec agreed: [spec.md](spec.md). Its decisions section records the choices made for the MVP.
+Spec: [spec.md](spec.md) describes the whole product as it is built. Its decisions section records the choices behind it.
 
 Design: mockup C chosen, in [mockups/](mockups/).
 
-Plan: written, in [plan.md](plan.md). Eight phases, from 0 to 7.
+Plan: written, in [plan.md](changes/mvp/plan.md). Eight phases, from 0 to 7.
 
 ## Progress
 

@@ -1,10 +1,40 @@
-# Accountable MVP spec
+# Accountable spec
 
-Agreed on 2026-12-16 and ready to build. Written from [intent.md](intent.md), with the stack in [TECH_STACK.md](TECH_STACK.md) and the colors, type and tone from the brand guidelines.
+This describes all of Accountable as it is built today. It's the first thing to read. What has been built and checked so far is in [STATUS.md](STATUS.md).
+
+## Problem
+
+A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
+
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+
+It is used by one salesperson, on their own computer every day. No other systems are involved.
+
+## 1. Scope
+
+In the product today:
+- Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline (2.4).
+- Four kinds of record: organizations, contacts, deals and activities (2.1).
+- Timelines and follow-ups (2.4), sample data and reset (2.5), and data that persists (2.6).
+- A local run, with tests (2.6, 2.8).
+
+Not in the product yet:
+- Sign-in, user accounts or several users, and a record of who did what.
+- Several people sharing the same data.
+- Making Accountable available to people beyond the computer it runs on.
+- A dark mode or a layout for phones.
+- AI features.
+- Email, calendar or phone integrations.
+- Currencies other than US dollars.
+- Reports beyond the dashboard.
+- Tags or custom fields.
+- Changing the pipeline stages.
+- Importing or exporting data.
+- Recording why a deal was lost.
 
 ## Decisions
 
-These were the concerns raised for review. The spec follows the choices below.
+The choices that shape the product. Each is also stated in the section it points to.
 
 | # | Topic | Decision | Where |
 |---|---|---|---|
@@ -14,17 +44,11 @@ These were the concerns raised for review. The spec follows the choices below.
 | 4 | Activities, contacts and deals | An activity has exactly one parent, a contact or a deal. A contact's deals are the deals where it is the main contact, and its page lists them. Stage changes are read-only entries. A deal added into a column gets none. | 2.1, 2.2, 2.4 |
 | 5 | What the funnel counts | Each stage's bar counts Won deals and open deals at that stage or later. Lost deals are left out. | 2.4 |
 | 6 | Currency format | "$12,500". The dollar sign is the currency. | 3.5 |
-| 7 | Six columns on a laptop | Six columns, and the board scrolls sideways. The sidebar doesn't collapse in the MVP. | 3.6 |
+| 7 | Six columns on a laptop | Six columns, and the board scrolls sideways. The sidebar doesn't collapse. | 3.6 |
 | 8 | Five accent colors, six stages | The four open stages take Sea Green, Marigold, Coral and Cerulean in order. Won is Midnight, and Lost is a faint Midnight tint. Raspberry means attention: late deals, overdue follow-ups and deletes. | 3.5 |
 | 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, and Google Chrome for tests. Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
-| 10 | No migrations | The MVP has no migration tool. A schema change during the build means running `npm run seed`. Before real data goes in, a migration tool is added first. | 3.2 |
-| 11 | Visual direction | Mockup C ("Bold"), chosen from three directions: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the reference for the build. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
-
-## 1. Scope
-
-In the MVP: everything under "Proposed outcome" in the intent. That is the five sections, the four kinds of record, the dashboard, timelines and follow-ups, sample data and reset, data that persists, and the local run and tests described here.
-
-Not in the MVP: the list under "Constraints" in the intent.
+| 10 | No migrations | There is no migration tool yet. A schema change means running `npm run seed`, which replaces the data. Before real data is kept, a migration tool is added first. | 3.2 |
+| 11 | Visual direction | Mockup C: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the visual reference. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
 
 ## 2. Requirements
 
@@ -44,7 +68,7 @@ Not in the MVP: the list under "Constraints" in the intent.
 
 **Deal**
 - Name: required.
-- Organization and main contact: required whenever a deal is saved (decision 1). If either is later deleted, the deal shows it as empty, and its form won't save until it's set again. Nothing checks that the main contact belongs to the organization.
+- Organization and main contact: required whenever a deal is saved (decision 1). If either is later deleted, the deal shows it as empty, in muted text with a Marigold dot, and its form won't save until it's set again. Nothing checks that the main contact belongs to the organization.
 - Stage: New, Qualified, Proposal, Negotiation, Won or Lost.
 - Value: whole US dollars, zero or more. A blank value is saved as $0, for a new deal or an edit.
 - Probability of close: whole percent, 0 to 100.
@@ -77,7 +101,7 @@ The browser gets the stage list and usual probabilities from the API (`GET /api/
 - **R1. Probability on a stage change.** When a deal changes stage, by drag or by its form, its probability becomes the new stage's usual probability. If the same save also sets a probability by hand, that one is used.
 - **R2. Probability kept.** A probability set by hand stays until the stage changes.
 - **R3. Closing.** Moving a deal into Won or Lost sets its close date to today, whatever date came with the move.
-- **R4. Reopening.** Moving a deal from Won or Lost to an open stage sets its close date to 30 days from today (decision 3).
+- **R4. Reopening.** Moving a deal from Won or Lost to an open stage sets its close date to 30 days from today, and the contact stays a customer (decision 3).
 - **R5. Customers.** Moving a deal into Won makes its main contact a customer, if the contact is a lead or qualified. This applies to any move into Won, including adding a deal straight into Won. Nothing else changes a contact's status automatically.
 - **R6. Stage change entries.** Each change of stage adds an entry to the deal's timeline, dated now. Adding a deal, or saving it without a stage change, adds none.
 - **R7. Late.** An open deal (New to Negotiation) whose close date is before today is late. Won and Lost deals are never late.
@@ -159,11 +183,11 @@ The reset creates:
 ### 2.6 Starting, resetting and keeping data
 
 - One-time setup: install Node 26 (24 or later also works) and uv, then run `npm install` once in the repo. Install Google Chrome too, for `npm test`. After that, `npm run dev` runs `uv sync` itself.
-- `npm run dev` starts the backend on port 8000 and the frontend on port 5173. Opening http://localhost:5173 shows the dashboard. Vite passes `/api` requests to the backend, so the user only needs one address.
+- `npm run dev` starts the backend on port 8000 and the frontend on port 5173. Opening http://localhost:5173 shows the dashboard. Vite passes `/api` requests to the backend, so the user only needs one address. To use other ports, set `ACCOUNTABLE_BACKEND_PORT` and `ACCOUNTABLE_FRONTEND_PORT`.
 - Starting with no database file creates the tables and fills them with sample data. Starting with an existing database changes nothing.
 - `npm run seed` empties every table and fills them with sample data, in the same database file. The app can keep running. A page reload shows the new data.
 - Every save is written to the database at once. Changes survive a page refresh and an app restart.
-- The database file is `data/accountable.db`. `data/` is git-ignored. Tests use their own file (see 2.8).
+- The database file is `data/accountable.db`. `data/` is git-ignored. Set `ACCOUNTABLE_DB_PATH` to use another file. Tests use their own file (see 2.8).
 - The backend answers only requests addressed to `localhost` or `127.0.0.1`. Any other host name gets a 400, so a web page under another name can't read or change the data through this machine.
 - "Today" and "this month" use the computer's local date.
 
@@ -185,7 +209,6 @@ The reset creates:
   - **Vitest:** formatting, expected revenue, stage defaults, late detection, board totals, form rules.
   - **pytest:** the rules in 2.2, the delete rules in 2.3, the dashboard figures and funnel, the seed's counts and relative dates, API validation, a new database being seeded on first start, and data kept across an app restart.
   - **Playwright Test in `e2e/`:** one spec for each section, plus drag, reset and persistence. It uses the installed Google Chrome. It starts its own backend on port 8001 and frontend on port 5174, and uses `data/test.db`, which is reset from the seed before each run. The persistence spec also starts, and stops, a second backend on port 8002 on the same file, to check that data survives a restart. A test fails if the browser logs a console error.
-- Before the MVP is called done, someone walks through it in Chrome the way a salesperson would (success criterion 8), and each screen is checked by eye.
 
 ## 3. Design
 
@@ -199,9 +222,10 @@ FastAPI backend (Python 3.12)
 SQLite file (data/accountable.db)
 ```
 
+- The stack is in [TECH_STACK.md](TECH_STACK.md).
 - The backend owns the rules in 2.2 and the dashboard figures.
 - On a drag, the browser moves the card and recalculates totals at once, using the probabilities from `/api/stages`. The server then applies the rules and returns the saved deal. If the two disagree, the browser takes the server's version.
-- The backend's database path and the frontend's backend address come from environment variables. Tests use this to run on their own ports and database.
+- The database path, the ports and the frontend's backend address come from environment variables. Tests use this to run on their own ports and database.
 
 Repo layout:
 
@@ -209,22 +233,31 @@ Repo layout:
 package.json            npm scripts; workspaces: ["frontend"]
 pyproject.toml          Python dependencies, with uv.lock beside it
 .python-version         3.12
+scripts/
+  dev.mjs               uv sync, then the backend and the frontend together
+  seed.mjs              npm run seed
+  test.mjs              runs the four test scripts, and fails if any fails
 backend/
   main.py               FastAPI app and startup (creates and seeds a new database)
+  config.py             database path, ports and allowed host names, from environment variables
   db.py                 engine and connection
   tables.py             SQLAlchemy Core table definitions
   schemas.py            Pydantic request and response models
   rules.py              stage rules, delete rules, dashboard figures (plain functions)
+  views.py              the shape of each record the API returns, with its timeline
+  clock.py              "now", in local time, in one place so tests can fix it
   routers/              organizations, contacts, deals, activities, dashboard, stages
   seed.py               sample data and reset (npm run seed)
   tests/                pytest
 frontend/
-  src/api/              HTTP client and types
+  src/api/              HTTP client, query hooks and types
   src/features/         dashboard, organizations, contacts, deals, pipeline, activities
-  src/components/       table, dialog, pills, page header, sidebar
-  src/theme/            colors, type and spacing as CSS variables
+  src/components/       table, dialog, pills, page header, rail and app shell
+  src/lib/              formatting, dates, deal rules, board totals and form validation
+  src/theme/            colors, type and spacing as CSS variables; bundled fonts
+  src/routes.tsx        the routes (3.4)
   src/**/*.test.tsx     Vitest
-e2e/                    Playwright Test config and specs
+e2e/                    Playwright Test config, fixtures and specs
 ```
 
 ### 3.2 Data model
@@ -243,7 +276,7 @@ SQLAlchemy Core tables. No raw SQL anywhere, including tests and the seed. Aggre
 - `activities`: exactly one of `contact_id` and `deal_id` is set, enforced by a check constraint. Stage change entries always have a `deal_id` and no follow-up date.
 - Deletes follow 2.3 in code, in `rules.py`, not through database foreign-key actions. The rules sit in one place and are tested.
 - Dates are stored as dates. Times are stored as local date and time.
-- No migration tool in the MVP. A schema change during the build means running `npm run seed`. Before real data goes in, a migration tool is added first, since every change must be kept.
+- No migration tool yet. A schema change means running `npm run seed`. Before real data goes in, a migration tool is added first, since every change must be kept.
 
 ### 3.3 API
 
@@ -251,6 +284,7 @@ All routes sit under `/api` and use JSON. List routes return every row. The brow
 
 | Method and path | Purpose |
 |---|---|
+| GET `/health` | Whether the backend is running. The end-to-end setup waits for it. |
 | GET `/stages` | Stage keys, labels, open or closed, usual probability |
 | GET `/dashboard` | Tiles, 12 months, funnel, follow-ups, recent activity |
 | GET, POST `/organizations` | List and create |
@@ -293,7 +327,7 @@ This follows the brand guidelines and takes priority over any general design adv
 **Color**
 - Page background #F0F4F5. Panels are white, with a 20px radius, no outline and a faint shadow to lift them off the page. Tiles and cards are 14px radius. Buttons are 12px.
 - Text is Midnight #073B4C. Muted text is Midnight at 70%.
-- Midnight panels: the dashboard hero and the pipeline summary are Midnight fills, with white figures and Sea Mist #CDD8DB labels. Expected revenue on those panels is Sea Green. These are the only dark surfaces, and the MVP stays light mode.
+- Midnight panels: the dashboard hero and the pipeline summary are Midnight fills, with white figures and Sea Mist #CDD8DB labels. Expected revenue on those panels is Sea Green. These are the only dark surfaces, and the product is light mode only.
 - Sea Green #06D6A0: primary buttons (Midnight text), the active sidebar item, the Won tile on the dashboard (Midnight text), the "Customer" pill, the revenue line and its flat area fill, and the drop slot on the pipeline.
 - Marigold #FFC145: secondary highlights, such as follow-ups due within 7 days, the Edit button on record pages, and the dot for a missing link.
 - Coral #F78C6B: the Proposal stage.
@@ -359,22 +393,5 @@ The same colors are used for stage pills, pipeline column headers, the hero pane
 
 - Dashboard figures are calculated on the server with Core aggregates. The browser's board totals use the same formulas. A test checks that both give the same figures on the sample data.
 - The rules in 2.2 and 2.3 are plain functions in `rules.py`, tested without the HTTP layer.
-- Read the brand guidelines before writing UI code. Read the dataviz guidance before writing chart code.
+- The brand guidelines, in the `brand` skill, are the source for color, type and tone. The dataviz guidance applies to charts.
 - Match the screens to `docs/mockups/c-dashboard.png` and `docs/mockups/c-pipeline.png`. Copy the layout and styling from the mockup HTML, but not its code: the mockups use hand-drawn SVG charts and Google Fonts links, and the app uses Recharts and bundled fonts (3.4).
-
-## 4. Acceptance
-
-Each success criterion in the intent maps to the checks below.
-
-| # | Criterion (from the intent) | Checked by |
-|---|---|---|
-| 1 | One command starts the app, and it opens on the dashboard with sample data | e2e on a fresh database, starting on the dashboard with figures. Manual check on a fresh clone. |
-| 2 | Add, search, sort, edit and delete work for organizations, contacts and deals. Changes survive refresh and restart. Delete asks first. Reset brings back sample data. | e2e for each table and for reset. pytest for data kept across restart. |
-| 3 | Contacts filter by status. Each record's page shows its linked records. | e2e |
-| 4 | Dragging changes stage and probability. A card's position within a column is kept after refresh. Totals update at once. A deal added into a column starts at that stage. Late deals stand out. | e2e for each drag case and for add-into-column. pytest for R1 to R5. Vitest for board totals. |
-| 5 | Activities and stage changes appear in timelines, newest first. Follow-ups show on the dashboard until done. | e2e for logging and timelines. pytest for follow-up figures. |
-| 6 | Dashboard figures match the data and reflect a won deal and a new follow-up. | pytest against the seed. e2e marks a deal won and checks the tiles change. |
-| 7 | Every screen is sharp, modern and on brand. The dashboard has a line chart, a bar chart and a pipeline visual. | Visual check of every screen by eye, in Chrome, against this section. |
-| 8 | Used end to end in a real browser, with no console errors. | e2e console guard. Manual walkthrough in Chrome before the MVP is called done. |
-
-Status is tracked in [STATUS.md](STATUS.md).

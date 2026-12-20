@@ -1,10 +1,10 @@
 # Accountable MVP plan
 
-Written 2026-12-16 from [intent.md](intent.md) and [spec.md](spec.md). Section numbers such as "2.4", rules such as "R1" and decisions such as "decision 7" refer to the spec. No code is written yet.
+Written 2026-12-16 from [intent.md](intent.md) and [spec.md](../../spec.md). Section numbers such as "2.4", rules such as "R1" and decisions such as "decision 7" refer to the spec.
 
 ## 1. Files that change
 
-Everything is new except where marked. `README.md` and `docs/intent.md` stay as they are. `.gitignore` already ignores `*.db`, so the database files need no change there.
+Everything is new except where marked. `README.md` and `docs/changes/mvp/intent.md` stay as they are. `.gitignore` already ignores `*.db`, so the database files need no change there.
 
 **Repo root**
 
@@ -76,7 +76,7 @@ Everything is new except where marked. `README.md` and `docs/intent.md` stay as 
 | File | Change |
 |---|---|
 | `docs/STATUS.md` | One-time setup, how to run, reset and test, and progress after each phase |
-| `docs/plan.md` | This plan |
+| `docs/changes/mvp/plan.md` | This plan |
 
 ## 2. Order of work
 
