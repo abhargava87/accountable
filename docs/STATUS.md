@@ -58,6 +58,8 @@ Plan: written, in [plan.md](changes/mvp/plan.md). Eight phases, from 0 to 7.
 
 - **CI, 2026-12-21:** `.github/workflows/ci.yml`, described under CI in [TECH_STACK.md](TECH_STACK.md). Checked here: gitleaks 8.30.1's Linux archive matches its published SHA-256 sums and contains the binary. `gitleaks git` fails on a fake key left in history, which `gitleaks dir` misses once the key is removed. `CI=1 npm run check` exits 0 with all 45 Playwright tests passing, and writes `playwright-report/` at the repo root, where the workflow looks for it. Not yet run on GitHub, so the first push is the first run there, on Linux. actionlint has not checked the file yet.
 
+- **Improve step, 2026-12-21:** [IMPROVE.md](IMPROVE.md), the step for Deploy after the review fixes and before the merge, and the line that points to it in [AGENTS.md](../AGENTS.md). Not yet run on a change.
+
 ## Setup and commands
 
 - Needed: Node with npm, uv (it installs Python 3.12 itself), and Google Chrome, which Playwright drives. `npm run check` and the pre-commit hook also need gitleaks on the machine, since it's a Go program rather than an npm package (on a Mac, `brew install gitleaks`).

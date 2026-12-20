@@ -20,3 +20,7 @@ Run `npm run check` before you call a change done. It runs the formatting, lint,
 Fix what the checks find. Don't skip or delete a test, and don't weaken a rule or add a suppression to make a check pass.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Deploy
+
+After the review fixes and before the merge, follow `docs/IMPROVE.md`.
