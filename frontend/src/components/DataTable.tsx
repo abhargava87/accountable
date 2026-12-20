@@ -52,6 +52,8 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     enableSortingRemoval: false, // a heading goes ascending, then descending, then ascending again
+    // Spec 2.4: the first click sorts ascending for every heading. Without this, TanStack sorts number columns descending first.
+    sortDescFirst: false,
     getRowId: (row) => rowId(row),
   });
 

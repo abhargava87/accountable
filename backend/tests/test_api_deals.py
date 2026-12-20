@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 import pytest
 
 from backend.tests.conftest import messages
@@ -51,14 +53,10 @@ def test_a_deal_added_into_won_closes_today_and_makes_its_contact_a_customer(cli
     assert client.get(f"/api/contacts/{contact}").json()["status"] == "customer"
 
 
-def test_an_open_deal_needs_a_close_date(client, org_and_contact):
+def test_an_open_deal_without_a_close_date_closes_30_days_out(client, org_and_contact):
     org, contact = org_and_contact
-    response = client.post(
-        "/api/deals",
-        json={"name": "No date", "organization_id": org, "main_contact_id": contact, "value": 1, "stage": "new"},
-    )
-    assert response.status_code == 422
-    assert messages(response) == {"close_date": "Enter a close date."}
+    deal = _deal(client, org, contact, close_date=None, stage="new")
+    assert deal["close_date"] == (TODAY + timedelta(days=30)).isoformat()
 
 
 def test_a_deal_needs_an_organization_and_a_main_contact(client):
@@ -67,13 +65,29 @@ def test_a_deal_needs_an_organization_and_a_main_contact(client):
     assert messages(response) == {"organization_id": "Choose an organization.", "main_contact_id": "Choose a main contact."}
 
 
-def test_a_deal_needs_a_name_and_a_value(client, org_and_contact):
+def test_a_deal_needs_only_a_name_and_its_links(client, org_and_contact):
     org, contact = org_and_contact
-    response = client.post("/api/deals", json={"organization_id": org, "main_contact_id": contact, "close_date": "2027-03-01"})
-    assert messages(response) == {"name": "Enter a name.", "value": "Enter a whole dollar amount, zero or more."}
+    response = client.post("/api/deals", json={"organization_id": org, "main_contact_id": contact})
+    assert messages(response) == {"name": "Enter a name."}
 
 
-@pytest.mark.parametrize("value", ["12.5", -3, "", "abc"])
+def test_a_blank_value_is_saved_as_zero(client, org_and_contact):
+    org, contact = org_and_contact
+    assert _deal(client, org, contact, value=None)["value"] == 0
+    assert _deal(client, org, contact, name="Blank", value="")["value"] == 0
+
+
+def test_a_blank_value_on_edit_is_saved_as_zero(client, org_and_contact):
+    org, contact = org_and_contact
+    deal = _deal(client, org, contact, value=5000)
+    for blank in ("", None):
+        response = client.patch(f"/api/deals/{deal['id']}", json={"value": blank})
+        assert response.status_code == 200, response.text
+        assert response.json()["value"] == 0
+        client.patch(f"/api/deals/{deal['id']}", json={"value": 5000})
+
+
+@pytest.mark.parametrize("value", ["12.5", -3, "abc"])
 def test_a_value_is_whole_dollars_zero_or_more(client, org_and_contact, value):
     org, contact = org_and_contact
     response = client.post(

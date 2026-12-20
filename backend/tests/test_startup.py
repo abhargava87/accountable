@@ -43,10 +43,10 @@ def test_a_record_saved_through_the_api_is_there_after_a_restart(database_file):
 
     from backend.main import app
 
-    with TestClient(app) as first:
+    with TestClient(app, base_url="http://localhost") as first:
         org = first.post("/api/organizations", json={"name": "Saved before restart"}).json()
     dispose_engines()
-    with TestClient(app) as second:  # a new instance on the same file
+    with TestClient(app, base_url="http://localhost") as second:  # a new instance on the same file
         names = [o["name"] for o in second.get("/api/organizations").json()]
         assert org["name"] in names
         assert len(names) == 9  # the sample data plus the new one, and no second seeding

@@ -117,4 +117,30 @@ describe('Board', () => {
     await waitFor(() => expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument());
     expect(within(column('Negotiation')).queryByRole('button', { name: /Renewal/ })).not.toBeInTheDocument();
   });
+
+  it('takes back only the move whose save failed, while another move is still saving', async () => {
+    const user = userEvent.setup();
+    let failFirstSave: (error: Error) => void = () => {};
+    const onMove = vi.fn(() => new Promise<unknown>(() => {}));
+    onMove.mockImplementationOnce(() => new Promise<unknown>((_resolve, reject) => (failFirstSave = reject)));
+    renderBoard(DEALS, onMove);
+
+    screen.getByRole('button', { name: /Renewal/ }).focus();
+    await user.keyboard(' ');
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard(' ');
+    expect(within(column('Negotiation')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument();
+
+    screen.getByRole('button', { name: /Pilot/ }).focus();
+    await user.keyboard(' ');
+    await user.keyboard('{ArrowRight}');
+    await user.keyboard(' ');
+    expect(within(column('Qualified')).getByRole('button', { name: /Pilot/ })).toBeInTheDocument();
+
+    failFirstSave(new Error('Deal not found.'));
+    expect(await screen.findByRole('alert')).toHaveTextContent("The move didn't save. Deal not found.");
+    await waitFor(() => expect(within(column('Proposal')).getByRole('button', { name: /Renewal/ })).toBeInTheDocument());
+    expect(within(column('Negotiation')).queryByRole('button', { name: /Renewal/ })).not.toBeInTheDocument();
+    expect(within(column('Qualified')).getByRole('button', { name: /Pilot/ })).toBeInTheDocument();
+  });
 });

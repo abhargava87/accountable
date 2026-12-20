@@ -2,7 +2,9 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from backend.config import ALLOWED_HOSTS
 from backend.db import get_engine, is_new_database
 from backend.routers import activities, contacts, dashboard, deals, organizations, stages
 from backend.seed import reset
@@ -24,6 +26,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(title="Accountable", lifespan=lifespan)
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(ALLOWED_HOSTS))
 app.include_router(stages.router)
 app.include_router(dashboard.router)
 app.include_router(organizations.router)

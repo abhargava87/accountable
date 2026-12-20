@@ -51,7 +51,8 @@ def client(engine):
 
     from backend.main import app
 
-    return TestClient(app)
+    # The host the app is reached at. The app answers only localhost and 127.0.0.1 (config.ALLOWED_HOSTS).
+    return TestClient(app, base_url="http://localhost")
 
 
 def messages(response) -> dict[str, str]:

@@ -6,6 +6,9 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_DATABASE = "data/accountable.db"
 DEFAULT_BACKEND_PORT = 8000
+# Only these host names reach the API (spec 2.6). Any other Host header gets a 400, so a web page under another
+# host name can't read or change the data through this machine (DNS rebinding).
+ALLOWED_HOSTS = ("localhost", "127.0.0.1")
 
 
 def database_path() -> Path:

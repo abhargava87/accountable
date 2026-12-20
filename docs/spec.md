@@ -46,9 +46,9 @@ Not in the MVP: the list under "Constraints" in the intent.
 - Name: required.
 - Organization and main contact: required whenever a deal is saved (decision 1). If either is later deleted, the deal shows it as empty, and its form won't save until it's set again. Nothing checks that the main contact belongs to the organization.
 - Stage: New, Qualified, Proposal, Negotiation, Won or Lost.
-- Value: whole US dollars, zero or more.
+- Value: whole US dollars, zero or more. A blank value is saved as $0, for a new deal or an edit.
 - Probability of close: whole percent, 0 to 100.
-- Close date: the expected date while the deal is open. Once won or lost, the day it happened.
+- Close date: the expected date while the deal is open. Once won or lost, the day it happened. A new open deal left without one closes 30 days from today, as the form suggests. An open deal being edited needs one.
 - Position: order within its stage. A drop renumbers the column. A new deal goes to the bottom of its column (decision 2).
 
 **Activity**
@@ -164,6 +164,7 @@ The reset creates:
 - `npm run seed` empties every table and fills them with sample data, in the same database file. The app can keep running. A page reload shows the new data.
 - Every save is written to the database at once. Changes survive a page refresh and an app restart.
 - The database file is `data/accountable.db`. `data/` is git-ignored. Tests use their own file (see 2.8).
+- The backend answers only requests addressed to `localhost` or `127.0.0.1`. Any other host name gets a 400, so a web page under another name can't read or change the data through this machine.
 - "Today" and "this month" use the computer's local date.
 
 ### 2.7 Validation and errors
@@ -172,6 +173,7 @@ The reset creates:
 - Email must look like an address. Value must be a whole number of dollars, zero or more. Probability must be a whole number from 0 to 100. Dates must be real dates.
 - The server checks the same rules and returns the same messages. The browser checks first, for speed.
 - A failed save keeps the dialog open and shows the error.
+- A failed change outside a dialog, such as ticking Done, shows its message beside the item it changed. A page whose data can't load shows the message in place of its content.
 - If the backend isn't running, the page shows: "Accountable isn't running. Start it with npm run dev, then reload this page."
 
 ### 2.8 Platform and tests
@@ -182,7 +184,7 @@ The reset creates:
 - `npm test` runs everything and fails if any test fails:
   - **Vitest:** formatting, expected revenue, stage defaults, late detection, board totals, form rules.
   - **pytest:** the rules in 2.2, the delete rules in 2.3, the dashboard figures and funnel, the seed's counts and relative dates, API validation, a new database being seeded on first start, and data kept across an app restart.
-  - **Playwright Test in `e2e/`:** one spec for each section, plus drag, reset and persistence. It uses the installed Google Chrome. It starts its own backend on port 8001 and frontend on port 5174, and uses `data/test.db`, which is reset from the seed before each run. A test fails if the browser logs a console error.
+  - **Playwright Test in `e2e/`:** one spec for each section, plus drag, reset and persistence. It uses the installed Google Chrome. It starts its own backend on port 8001 and frontend on port 5174, and uses `data/test.db`, which is reset from the seed before each run. The persistence spec also starts, and stops, a second backend on port 8002 on the same file, to check that data survives a restart. A test fails if the browser logs a console error.
 - Before the MVP is called done, someone walks through it in Chrome the way a salesperson would (success criterion 8), and each screen is checked by eye.
 
 ## 3. Design
@@ -277,7 +279,7 @@ All routes sit under `/api` and use JSON. List routes return every row. The brow
   - date-fns for dates.
   - lucide-react for icons.
   - The `@fontsource` packages for Instrument Sans, Instrument Serif and JetBrains Mono, so no font loads from the internet.
-- Pipeline drag: an optimistic update in the query cache, rolled back if the save fails.
+- Pipeline drag: an optimistic update. The move is shown at once from a list of moves still being saved, on top of the deals from the server. When a save settles, its move leaves that list, so the server's answer takes over. A failed save takes back only its own move.
 
 ### 3.5 Visual design
 

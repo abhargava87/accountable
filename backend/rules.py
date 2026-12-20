@@ -39,6 +39,7 @@ CONTACT_STATUSES: tuple[str, ...] = ("lead", "qualified", "customer")
 ACTIVITY_KINDS: tuple[str, ...] = ("note", "call", "email")
 STAGE_CHANGE = "stage_change"
 REOPEN_DAYS = 30
+NEW_DEAL_CLOSE_DAYS = 30  # an open deal added without a close date (spec 2.1); the form prefills the same date
 FOLLOW_UP_WINDOW_DAYS = 7
 RECENT_ACTIVITY_LIMIT = 10
 
@@ -199,12 +200,20 @@ def move_deal(conn: Connection, deal_id: int, stage: str, position: int | None, 
 
 
 def create_deal(conn: Connection, values: dict, now: datetime) -> int:
-    """A new deal goes to the bottom of its column. Creating in Won applies R5, and no stage change entry is written."""
+    """A new deal goes to the bottom of its column. Creating in Won applies R5, and no stage change entry is written.
+
+    An open deal with no close date gets one 30 days out. A closed deal closes today (R3).
+    """
     stage = values["stage"]
     probability = values.get("probability")
     if probability is None:
         probability = usual_probability(stage)
-    close_date = values["close_date"] if is_open(stage) else now.date()
+    if not is_open(stage):
+        close_date = now.date()
+    elif values["close_date"] is None:
+        close_date = now.date() + timedelta(days=NEW_DEAL_CLOSE_DAYS)
+    else:
+        close_date = values["close_date"]
     position = len(_column_ids(conn, stage))
     deal_id = conn.execute(
         insert(deals).values(

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Timeline } from './Timeline';
 import { entry } from '../../test/fixtures';
 import { renderWithData } from '../../test/renderWithData';
@@ -71,5 +72,20 @@ describe('Timeline', () => {
     expect(within(item).getByRole('checkbox', { name: 'Done' })).toBeInTheDocument();
     expect(within(item).getByRole('button', { name: 'Edit activity' })).toBeInTheDocument();
     expect(within(item).getByRole('button', { name: 'Delete activity' })).toBeInTheDocument();
+  });
+
+  it('says so beside the entry when ticking Done does not save', async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(JSON.stringify({ detail: 'The database is locked.' }), { status: 500, headers: { 'Content-Type': 'application/json' } })),
+    );
+    renderTimeline([entry({ id: 9 })]);
+    await user.click(screen.getByRole('checkbox', { name: 'Done' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent("The change didn't save. The database is locked.");
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
   });
 });

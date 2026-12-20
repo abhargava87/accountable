@@ -14,7 +14,7 @@ from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, BeforeValidator, ConfigDict, ValidationInfo, field_validator
 from pydantic_core import PydanticCustomError
 
-from backend.rules import ACTIVITY_KINDS, CONTACT_STATUSES, OPEN_STAGES, STAGE_BY_KEY
+from backend.rules import ACTIVITY_KINDS, CONTACT_STATUSES, STAGE_BY_KEY
 
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
@@ -59,8 +59,10 @@ def _email(value: Any) -> str | None:
     return text
 
 
-def _dollars(message: str):
+def _dollars(message: str, blank_is_zero: bool = False):
     def check(value: Any) -> int | None:
+        if blank_is_zero and (value is None or value == ""):
+            return 0
         parsed = None if value is None or value == "" else _whole_number(value)
         if parsed is None or parsed < 0:
             raise PydanticCustomError("dollars", message)
@@ -158,6 +160,8 @@ DescriptionField = _required_text("Enter a description.")
 EmailField = Annotated[str | None, BeforeValidator(_email)]
 OptionalText = Annotated[str | None, BeforeValidator(_optional_text)]
 DollarsField = _dollars("Enter a whole dollar amount, zero or more.")
+# A new deal with no value is worth $0 (spec 2.1): adding a record needs only a name and its links.
+DollarsOrZeroField = _dollars("Enter a whole dollar amount, zero or more.", blank_is_zero=True)
 OptionalPercent = _percent("Enter a whole number from 0 to 100.", required=False)
 RequiredPercent = _percent("Enter a whole number from 0 to 100.", required=True)
 OptionalDate = _date("Enter a valid date.", required=False)
@@ -219,16 +223,10 @@ class DealIn(BaseModel):
     organization_id: RequiredOrganization = None
     main_contact_id: RequiredContact = None
     stage: StageField = "new"
-    value: DollarsField = None
+    value: DollarsOrZeroField = None
     probability: OptionalPercent = None
+    # An open deal left without a close date closes 30 days out (rules.create_deal).
     close_date: OptionalDate = None
-
-    @field_validator("close_date")
-    @classmethod
-    def open_deals_need_a_close_date(cls, value: date | None, info: ValidationInfo) -> date | None:
-        if value is None and info.data.get("stage") in OPEN_STAGES:
-            raise PydanticCustomError("missing", "Enter a close date.")
-        return value
 
 
 class DealPatch(BaseModel):
@@ -236,7 +234,8 @@ class DealPatch(BaseModel):
     organization_id: RequiredOrganization = None
     main_contact_id: RequiredContact = None
     stage: StageField = None
-    value: DollarsField = None
+    # A blank value is $0 on an edit too, as on a new deal (spec 2.1).
+    value: DollarsOrZeroField = None
     probability: RequiredPercent = None
     close_date: CloseDateRequired = None
 

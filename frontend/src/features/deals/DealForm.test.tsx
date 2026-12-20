@@ -38,7 +38,31 @@ describe('DealForm', () => {
     expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
     expect(screen.getByText('Choose an organization.')).toBeInTheDocument();
     expect(screen.getByText('Choose a main contact.')).toBeInTheDocument();
-    expect(screen.getByText('Enter a whole dollar amount, zero or more.')).toBeInTheDocument();
+  });
+
+  it('saves a new deal with a blank value as $0, closing 30 days out', async () => {
+    const user = userEvent.setup();
+    // The form's queries refetch on mount, so each GET answers with its own list; the POST answers with the saved deal.
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      if (init?.method === 'POST') return json(ORDER, 201);
+      if (url.endsWith('/organizations')) return json([ACME]);
+      if (url.endsWith('/contacts')) return json([MAYA]);
+      if (url.endsWith('/stages')) return json(STAGES);
+      return json([]);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const onClose = vi.fn();
+    renderForm(null, onClose);
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Quick deal');
+    await user.click(screen.getByRole('combobox', { name: 'Organization' }));
+    await user.click(await screen.findByRole('option', { name: ACME.name }));
+    await user.click(screen.getByRole('combobox', { name: 'Main contact' }));
+    await user.click(await screen.findByRole('option', { name: MAYA.name }));
+    await user.click(screen.getByRole('button', { name: 'Add deal' }));
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(String(post?.[1]?.body))).toMatchObject({ value: 0, stage: 'new', probability: 10, close_date: '2027-01-15' });
   });
 
   it('sets the usual probability when the stage changes, unless the probability was typed', async () => {
@@ -74,6 +98,58 @@ describe('DealForm', () => {
     expect(screen.getByLabelText('Close date')).toHaveValue('2026-12-02');
     await chooseStage(user, 'Proposal');
     expect(screen.getByLabelText('Close date')).toHaveValue('2027-01-15');
+  });
+
+  it('sends no close date for a new open deal left blank, so the server closes it 30 days out', async () => {
+    const user = userEvent.setup();
+    const fetch = vi.fn(async (url: string, init?: RequestInit) => {
+      const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+      if (init?.method === 'POST') return json(ORDER, 201);
+      if (url.endsWith('/organizations')) return json([ACME]);
+      if (url.endsWith('/contacts')) return json([MAYA]);
+      if (url.endsWith('/stages')) return json(STAGES);
+      return json([]);
+    });
+    vi.stubGlobal('fetch', fetch);
+    const onClose = vi.fn();
+    renderForm(null, onClose);
+    await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Undated deal');
+    await user.click(screen.getByRole('combobox', { name: 'Organization' }));
+    await user.click(await screen.findByRole('option', { name: ACME.name }));
+    await user.click(screen.getByRole('combobox', { name: 'Main contact' }));
+    await user.click(await screen.findByRole('option', { name: MAYA.name }));
+    await user.clear(screen.getByLabelText('Close date'));
+    await user.click(screen.getByRole('button', { name: 'Add deal' }));
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST');
+    expect(JSON.parse(String(post?.[1]?.body))).toHaveProperty('close_date', null);
+  });
+
+  it('asks for a close date on an open deal being edited', async () => {
+    const user = userEvent.setup();
+    const fetch = vi.fn(async (_url: string, _init?: RequestInit) => new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    vi.stubGlobal('fetch', fetch);
+    renderForm(ORDER);
+    await user.clear(screen.getByLabelText('Close date'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Enter a close date.')).toBeInTheDocument();
+    expect(fetch.mock.calls.some(([, init]) => init?.method === 'PATCH')).toBe(false);
+  });
+
+  it('saves an edited deal with a blank value as $0', async () => {
+    const user = userEvent.setup();
+    const fetch = vi.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'PATCH') return new Response(JSON.stringify(ORDER), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(JSON.stringify([]), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    vi.stubGlobal('fetch', fetch);
+    const onClose = vi.fn();
+    renderForm(ORDER, onClose);
+    await user.clear(screen.getByLabelText('Value'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+    const patch = fetch.mock.calls.find(([, init]) => init?.method === 'PATCH');
+    expect(JSON.parse(String(patch?.[1]?.body))).toMatchObject({ value: 0 });
   });
 
   it('does not send a close date for a won deal', async () => {

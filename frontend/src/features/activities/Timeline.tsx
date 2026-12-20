@@ -5,6 +5,7 @@ import { useUpdateActivity } from '../../api/queries';
 import type { ActivityKind, TimelineEntry } from '../../api/types';
 import { Checkbox } from '../../components/Checkbox';
 import { Pill } from '../../components/Pill';
+import { errorText } from '../../lib/forms';
 import { formatDate, formatDateTime, todayIso } from '../../lib/format';
 import { followUpState, type FollowUpState } from './followUps';
 
@@ -86,6 +87,8 @@ function TimelineRow({
             </>
           ) : null}
         </div>
+        {/* A Done tick that didn't save says so here (spec 2.7). */}
+        {update.isError ? <p className="field-error" role="alert">{`The change didn't save. ${errorText(update.error)}`}</p> : null}
       </div>
       <div className="timeline-side">
         <FollowUpPill state={state} />

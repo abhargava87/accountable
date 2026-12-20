@@ -43,7 +43,8 @@ htmlcov/
 coverage.xml
 coverage/
 
-# Local databases
+# Local databases. Spec 2.6: the data/ folder at the repo root is git-ignored, as a whole.
+/data/
 *.db
 *.sqlite
 *.sqlite3

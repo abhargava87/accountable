@@ -34,7 +34,7 @@ export interface DashboardApi {
   today: string;
   open_pipeline: { count: number; value: number };
   expected_revenue: number;
-  stage_strip: { stage: string; label: string; value: number }[];
+  stage_strip: { stage: string; label: string; count: number; value: number }[];
   won_last_12_months: { count: number; value: number };
   won_this_month: { value: number };
   follow_ups: { count: number; overdue_count: number; items: { description: string }[] };

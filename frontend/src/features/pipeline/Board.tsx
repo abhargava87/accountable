@@ -1,8 +1,8 @@
 // The pipeline board (spec 2.4, 3.6): a summary bar, six stage columns, and drag to move a card.
-// A move shows at once (the overlay) and is then saved. If the save fails, the card goes back and a message says so.
+// A move shows at once, from the moves still being saved, and is then saved. If the save fails, that card goes back and a message says so.
 import { DndContext, DragOverlay, PointerSensor, pointerWithin, useSensor, useSensors, type DragEndEvent, type DragMoveEvent, type DragStartEvent } from '@dnd-kit/core';
 import type { KeyboardEvent, ReactNode } from 'react';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import type { Deal, StageInfo, StageKey } from '../../api/types';
 import { applyMove, boardTotals, columnTotals, countOthers, sortColumn } from '../../lib/deals';
@@ -15,6 +15,11 @@ export interface MoveInput {
   id: number;
   stage: StageKey;
   position: number;
+}
+
+// A move that is still being saved. It is shown until its own save settles, whatever the others do.
+interface PendingMove extends MoveInput {
+  key: number;
 }
 
 // A drag in progress. `index` is where the card would land among the other cards of `stage`.
@@ -55,16 +60,19 @@ function dropIndexFor(stage: StageKey, drag: DragState, centerY: number): number
 
 export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
   const navigate = useNavigate();
-  // The board's own copy of the deals while a move is saved. Null means the server's deals are shown.
-  const [overlay, setOverlay] = useState<Deal[] | null>(null);
+  // Moves still being saved, shown on top of the server's deals. A failed save takes back only its own move, so the
+  // other cards stay where they were dropped until their saves settle.
+  const [pendingMoves, setPendingMoves] = useState<PendingMove[]>([]);
+  const nextMoveKey = useRef(0);
   const [drag, setDrag] = useState<DragState | null>(null);
   const dragRef = useRef<DragState | null>(null);
   const suppressClick = useRef(false);
-  // Saves still in flight. The overlay stays until the last one has settled, so a second move can't be undone by the first.
-  const pending = useRef(0);
   const [moveError, setMoveError] = useState<string | null>(null);
   const [focusId, setFocusId] = useState<number | null>(null);
-  const shown = overlay ?? deals;
+  const shown = useMemo(
+    () => pendingMoves.reduce((list, move) => applyMove(list, stages, move.id, move.stage, move.position, today), deals),
+    [pendingMoves, deals, stages, today],
+  );
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   useEffect(() => {
@@ -86,18 +94,18 @@ export function Board({ deals, stages, today, onMove, onAddDeal }: BoardProps) {
   function commit(state: DragState) {
     setDragState(null);
     if (state.stage === state.origin.stage && state.index === state.origin.index) return;
-    setOverlay(applyMove(shown, stages, state.dealId, state.stage, state.index, today));
+    const move: MoveInput = { id: state.dealId, stage: state.stage, position: state.index };
+    const key = nextMoveKey.current++;
+    setPendingMoves((moves) => [...moves, { ...move, key }]);
     setMoveError(null);
     if (state.source === 'keyboard') setFocusId(state.dealId);
-    pending.current += 1;
-    onMove({ id: state.dealId, stage: state.stage, position: state.index })
+    onMove(move)
       .catch((error: unknown) => {
         setMoveError(`The move didn't save. ${errorText(error)}`);
-        setOverlay(null);
       })
       .finally(() => {
-        pending.current -= 1;
-        if (pending.current === 0) setOverlay(null);
+        // Settled either way. A saved move is now in the server's deals, and a failed one goes back to where it was.
+        setPendingMoves((moves) => moves.filter((pendingMove) => pendingMove.key !== key));
       });
   }
 

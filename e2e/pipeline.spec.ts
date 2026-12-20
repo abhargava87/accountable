@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { apiGet, money as formatMoney, type DashboardApi, type DealApi } from './figures';
 
 // All six columns on screen, so a drop can reach the last one without scrolling the board.
 test.use({ viewport: { width: 1800, height: 1000 } });
@@ -179,4 +180,24 @@ test('late cards show the Late pill, and a stage change appears on the deal time
   await page.goto('/deals');
   await page.getByRole('cell', { name: 'Kestrel grid sensors', exact: true }).click();
   await expect(page.locator('ol.timeline')).toContainText('Moved from Qualified to Negotiation');
+});
+
+// Spec 3.7: the browser's board totals and the server's figures agree on the sample data.
+test('the board totals match GET /api/dashboard and the deal list on the sample data', async ({ page }) => {
+  await page.goto('/pipeline');
+  const dashboard = await apiGet<DashboardApi>(page, '/dashboard');
+  const deals = await apiGet<DealApi[]>(page, '/deals');
+
+  await expect(summaryValue(page, 'Open deals')).toHaveText(String(dashboard.open_pipeline.count));
+  await expect(summaryValue(page, 'Total value')).toHaveText(formatMoney(dashboard.open_pipeline.value));
+  await expect(summaryValue(page, 'Expected revenue')).toHaveText(formatMoney(dashboard.expected_revenue));
+
+  for (const part of dashboard.stage_strip) {
+    const stageDeals = deals.filter((deal) => deal.stage === part.stage);
+    // R8 for one column: value times probability, rounded to whole dollars, halves up.
+    const expected = Math.floor((stageDeals.reduce((sum, deal) => sum + deal.value * deal.probability, 0) + 50) / 100);
+    await expect(column(page, part.label).locator('.column-title .num')).toHaveText(String(part.count));
+    await expect(column(page, part.label).locator('.column-value')).toHaveText(formatMoney(part.value));
+    await expect(column(page, part.label).locator('.column-note')).toHaveText(`Expected ${formatMoney(expected)}`);
+  }
 });

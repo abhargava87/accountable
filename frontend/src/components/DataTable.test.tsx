@@ -9,18 +9,20 @@ interface Row {
   id: number;
   name: string;
   org: string | null;
+  score: number;
 }
 
 const ROWS: Row[] = [
-  { id: 1, name: 'Jane Smith', org: 'Acme Corp' },
-  { id: 2, name: 'Sam Lee', org: 'Northwind' },
-  { id: 3, name: 'Acme Pilot', org: null },
+  { id: 1, name: 'Jane Smith', org: 'Acme Corp', score: 3 },
+  { id: 2, name: 'Sam Lee', org: 'Northwind', score: 7 },
+  { id: 3, name: 'Acme Pilot', org: null, score: 5 },
 ];
 
 const helper = createColumnHelper<Row>();
 const COLUMNS = [
   helper.accessor('name', { header: 'Name', cell: (info) => info.getValue() }),
   helper.accessor((row) => row.org ?? '', { id: 'org', header: 'Organization', cell: (info) => info.getValue() || 'None' }),
+  helper.accessor('score', { header: 'Score', cell: (info) => info.getValue() }),
 ];
 
 function Table({ rows, search, onEdit, onRowClick }: { rows: Row[]; search: string; onEdit?: (row: Row) => void; onRowClick?: (row: Row) => void }) {
@@ -74,6 +76,20 @@ describe('DataTable', () => {
     await user.click(heading);
     expect(bodyNames()).toEqual(['Sam Lee', 'Jane Smith', 'Acme Pilot']);
     expect(screen.getByRole('columnheader', { name: 'Name' })).toHaveAttribute('aria-sort', 'descending');
+  });
+
+  it('sorts a number column ascending first, as it does a name column', async () => {
+    const user = userEvent.setup();
+    render(<Table rows={ROWS} search="" />);
+    const heading = screen.getByRole('button', { name: 'Score' });
+
+    await user.click(heading);
+    expect(bodyNames()).toEqual(['Jane Smith', 'Acme Pilot', 'Sam Lee']);
+    expect(screen.getByRole('columnheader', { name: 'Score' })).toHaveAttribute('aria-sort', 'ascending');
+
+    await user.click(heading);
+    expect(bodyNames()).toEqual(['Sam Lee', 'Acme Pilot', 'Jane Smith']);
+    expect(screen.getByRole('columnheader', { name: 'Score' })).toHaveAttribute('aria-sort', 'descending');
   });
 
   it('shows the empty message when there are no rows', () => {

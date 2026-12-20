@@ -92,10 +92,12 @@ export function DealForm({ onClose, deal, initialStage = 'new', today = todayIso
       organization_id: Number(values.organization_id),
       main_contact_id: Number(values.main_contact_id),
       stage: values.stage,
-      value: parseDollars(values.value) as number,
+      // A blank value is $0 (spec 2.1). parseDollars returns null for a blank field.
+      value: parseDollars(values.value) ?? 0,
       probability: parsePercent(values.probability) as number,
       // A closed deal's date is set by the server, so it's only sent when the deal is open, or when adding one.
-      ...(open ? { close_date: values.close_date } : editing ? {} : { close_date: null }),
+      // A new open deal with no date is sent as null, and the server closes it 30 days out (spec 2.1).
+      ...(open ? { close_date: values.close_date || null } : editing ? {} : { close_date: null }),
     };
     try {
       if (editing) await update.mutateAsync(body);
@@ -150,8 +152,8 @@ export function DealForm({ onClose, deal, initialStage = 'new', today = todayIso
               </Field>
             )}
           />
-          <Field label="Value" error={errors.value?.message} hint="Whole dollars.">
-            <input type="text" inputMode="numeric" {...register('value', { validate: (value) => parseDollars(value) !== null || MESSAGES.dollars })} />
+          <Field label="Value" error={errors.value?.message} hint="Whole dollars. Leave blank for $0.">
+            <input type="text" inputMode="numeric" {...register('value', { validate: (value) => isBlank(value) || parseDollars(value) !== null || MESSAGES.dollars })} />
           </Field>
         </div>
         <div className="form-row">
@@ -170,11 +172,19 @@ export function DealForm({ onClose, deal, initialStage = 'new', today = todayIso
               <input type="date" readOnly value={closedDate} />
             </Field>
           ) : (
-            <Field label="Close date" error={errors.close_date?.message} hint="The date you expect the deal to close.">
+            <Field
+              label="Close date"
+              error={errors.close_date?.message}
+              hint={editing ? 'The date you expect the deal to close.' : 'The date you expect the deal to close. Leave it blank to close 30 days out.'}
+            >
               <input
                 type="date"
                 {...register('close_date', {
-                  validate: (value) => (!value ? MESSAGES.closeDate : isRealIsoDate(value) || MESSAGES.date),
+                  // A new deal may leave the date blank (spec 2.1); an edited open deal needs one.
+                  validate: (value) => {
+                    if (!value) return editing ? MESSAGES.closeDate : true;
+                    return isRealIsoDate(value) || MESSAGES.date;
+                  },
                 })}
               />
             </Field>

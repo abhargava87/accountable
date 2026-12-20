@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useDashboard } from '../../api/queries';
 import { PageHeader } from '../../components/PageHeader';
+import { errorText } from '../../lib/forms';
 import { formatLongDate } from '../../lib/format';
 import { DealForm } from '../deals/DealForm';
 import { ChartPanel, MonthTable } from './ChartPanel';
@@ -13,8 +14,19 @@ import { FollowUpsTile, HeroPanel, WonTile } from './Hero';
 import { RecentActivityPanel } from './RecentActivity';
 
 export function DashboardPage() {
-  const { data } = useDashboard();
+  const { data, error } = useDashboard();
   const [adding, setAdding] = useState(false);
+  // A failed load says what went wrong, in place of the page (spec 2.7). Loading shows nothing yet.
+  if (error) {
+    return (
+      <>
+        <PageHeader title="Dashboard" />
+        <section className="panel" role="alert">
+          {errorText(error)}
+        </section>
+      </>
+    );
+  }
   if (!data) return null;
 
   return (

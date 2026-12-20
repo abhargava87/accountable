@@ -3,6 +3,7 @@ import type { FollowUp } from '../../api/types';
 import { useUpdateActivity } from '../../api/queries';
 import { Checkbox } from '../../components/Checkbox';
 import { Pill } from '../../components/Pill';
+import { errorText } from '../../lib/forms';
 import { formatShortDate } from '../../lib/format';
 import { PanelHead, RecordLink } from './shared';
 
@@ -34,6 +35,8 @@ function FollowUpRow({ item }: { item: FollowUp }) {
           <RecordLink recordType={item.record_type} recordId={item.record_id} name={item.record_name} />
           {item.overdue ? <> · {formatShortDate(item.follow_up_date)}</> : null}
         </div>
+        {/* A tick that didn't save says so here, and the item stays in the list (spec 2.7). */}
+        {update.isError ? <p className="field-error" role="alert">{`The change didn't save. ${errorText(update.error)}`}</p> : null}
       </div>
       {item.overdue ? <Pill tone="late">Overdue</Pill> : <Pill tone="due">{formatShortDate(item.follow_up_date)}</Pill>}
     </li>
