@@ -56,6 +56,8 @@ Plan: written, in [plan.md](changes/mvp/plan.md). Eight phases, from 0 to 7.
   - Edit guard (`scripts/hooks/block-env-edits.mjs`, in `.claude/settings.json`): blocks Edit, Write, MultiEdit and NotebookEdit on any `.env` file, except `.env.example`, and Bash commands that write to one. Tested with 36 tool calls: all came out as expected. A Write to a `.env` in a scratch clone was refused by the hook in a live session. Its limits: it reads the command text, so a commit message that quotes `> .env` is refused too, and a script that writes `.env` is not caught.
   - Not tested end to end: a coding agent session where the Stop hook blocks and the agent fixes the failure. A headless run for that was refused by the auto-mode check.
 
+- **CI, 2026-12-21:** `.github/workflows/ci.yml`, described under CI in [TECH_STACK.md](TECH_STACK.md). Checked here: gitleaks 8.30.1's Linux archive matches its published SHA-256 sums and contains the binary. `gitleaks git` fails on a fake key left in history, which `gitleaks dir` misses once the key is removed. `CI=1 npm run check` exits 0 with all 45 Playwright tests passing, and writes `playwright-report/` at the repo root, where the workflow looks for it. Not yet run on GitHub, so the first push is the first run there, on Linux. actionlint has not checked the file yet.
+
 ## Setup and commands
 
 - Needed: Node with npm, uv (it installs Python 3.12 itself), and Google Chrome, which Playwright drives. `npm run check` and the pre-commit hook also need gitleaks on the machine, since it's a Go program rather than an npm package (on a Mac, `brew install gitleaks`).

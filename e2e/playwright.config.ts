@@ -11,7 +11,8 @@ export default defineConfig({
   testMatch: '*.spec.ts',
   workers: 1,
   fullyParallel: false,
-  reporter: 'list',
+  // On CI the HTML report is also written, for the workflow to upload when a run fails.
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${frontendPort}`,
     channel: 'chrome',
