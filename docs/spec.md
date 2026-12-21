@@ -16,13 +16,15 @@ In the product today:
 - Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline (2.4).
 - Four kinds of record: organizations, contacts, deals and activities (2.1).
 - Timelines and follow-ups (2.4), sample data and reset (2.5), and data that persists (2.6).
+- Light and dark mode, with a toggle on every page (2.4, 3.5).
 - A local run, with tests (2.6, 2.8).
 
 Not in the product yet:
 - Sign-in, user accounts or several users, and a record of who did what.
 - Several people sharing the same data.
 - Making Accountable available to people beyond the computer it runs on.
-- A dark mode or a layout for phones.
+- Following the device's own dark mode setting.
+- A layout for phones.
 - AI features.
 - Email, calendar or phone integrations.
 - Currencies other than US dollars.
@@ -49,6 +51,8 @@ The choices that shape the product. Each is also stated in the section it points
 | 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, and Google Chrome for tests. Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
 | 10 | No migrations | There is no migration tool yet. A schema change means running `npm run seed`, which replaces the data. Before real data is kept, a migration tool is added first. | 3.2 |
 | 11 | Visual direction | Mockup C: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the visual reference. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
+| 12 | Dark mode | A toggle at the bottom of the sidebar, on every page. Light mode is the default, and the choice is remembered in the browser. The layout is the same in both modes. | 2.4, 3.5, 3.6 |
+| 13 | Contrast in dark mode | WCAG AA: body text needs 4.5:1, and large text and the focus ring need 3:1. | 3.5 |
 
 ## 2. Requirements
 
@@ -120,6 +124,11 @@ Every delete asks first. The confirmation names the records affected, with count
 
 ### 2.4 Screens
 
+**Appearance** (every page)
+- A toggle at the bottom of the sidebar switches between light and dark mode. Its label names the mode it switches to: "Dark" in light mode, "Light" in dark mode.
+- Light mode is the default. The app remembers the choice in this browser, so it's still set after a reload or an app restart.
+- Dark mode changes colors only. Charts, dialogs, tooltips and messages follow the mode too, using the colors in 3.5.
+
 **Shared table behavior** (organizations, contacts, deals)
 - A search box above the table. It matches the record's name and, for contacts and deals, the names of their linked organization and contact. Matching ignores case. Searching "acme" on deals finds the deals for Acme Corp.
 - Click a column heading to sort ascending, and again to sort descending. An arrow shows the direction.
@@ -187,6 +196,7 @@ The reset creates:
 - Starting with no database file creates the tables and fills them with sample data. Starting with an existing database changes nothing.
 - `npm run seed` empties every table and fills them with sample data, in the same database file. The app can keep running. A page reload shows the new data.
 - Every save is written to the database at once. Changes survive a page refresh and an app restart.
+- The light or dark choice is kept in the browser, not the database, so `npm run seed` doesn't change it.
 - The database file is `data/accountable.db`. `data/` is git-ignored. Set `ACCOUNTABLE_DB_PATH` to use another file. Tests use their own file (see 2.8).
 - The backend answers only requests addressed to `localhost` or `127.0.0.1`. Any other host name gets a 400, so a web page under another name can't read or change the data through this machine.
 - "Today" and "this month" use the computer's local date.
@@ -202,13 +212,13 @@ The reset creates:
 
 ### 2.8 Platform and tests
 
-- Works in the latest Google Chrome, at 1280px wide and wider. Light mode only.
+- Works in the latest Google Chrome, at 1280px wide and wider, in light and dark mode.
 - Needs no internet connection. Fonts and icons are bundled with the app, and the app makes no outside requests.
 - Runs on Mac, Linux and Windows through the npm scripts.
 - `npm test` runs everything and fails if any test fails:
   - **Vitest:** formatting, expected revenue, stage defaults, late detection, board totals, form rules. The unit tests must cover at least 80% of the frontend's code.
   - **pytest:** the rules in 2.2, the delete rules in 2.3, the dashboard figures and funnel, the seed's counts and relative dates, API validation, a new database being seeded on first start, and data kept across an app restart. Together these must cover at least 80% of the backend's code.
-  - **Playwright Test in `e2e/`:** one spec for each section, plus drag, reset and persistence. It uses the installed Google Chrome. It starts its own backend on port 8001 and frontend on port 5174, and uses `data/test.db`, which is reset from the seed before each run. The persistence spec also starts, and stops, a second backend on port 8002 on the same file, to check that data survives a restart. A test fails if the browser logs a console error.
+  - **Playwright Test in `e2e/`:** one spec for each section, plus drag, reset, persistence and appearance (the toggle, and the choice kept after a reload). It uses the installed Google Chrome. It starts its own backend on port 8001 and frontend on port 5174, and uses `data/test.db`, which is reset from the seed before each run. The persistence spec also starts, and stops, a second backend on port 8002 on the same file, to check that data survives a restart. A test fails if the browser logs a console error.
 - `npm run check` runs, in turn: Prettier and ESLint for the frontend (the recommended TypeScript, React Hooks and accessibility rules), `ruff format` and `ruff check` for the backend, a limit of 15 on the complexity of each function, `tsc` for the frontend, `ty` for the backend, gitleaks over the repo (the git-ignored `.env` is allowed), and then `npm test`. It runs every check even when one fails, and exits 1 if any failed. `npm run check:quick` does the same without the end-to-end tests.
 
 ## 3. Design
@@ -258,7 +268,7 @@ frontend/
   src/features/         dashboard, organizations, contacts, deals, pipeline, activities
   src/components/       table, dialog, pills, page header, rail and app shell
   src/lib/              formatting, dates, deal rules, board totals and form validation
-  src/theme/            colors, type and spacing as CSS variables; bundled fonts
+  src/theme/            colors, type and spacing as CSS variables, with dark mode setting new values for the same variables; bundled fonts
   src/routes.tsx        the routes (3.4)
   src/**/*.test.tsx     Vitest
 e2e/                    Playwright Test config, fixtures and specs
@@ -331,7 +341,7 @@ This follows the brand guidelines and takes priority over any general design adv
 **Color**
 - Page background #F0F4F5. Panels are white, with a 20px radius, no outline and a faint shadow to lift them off the page. Tiles and cards are 14px radius. Buttons are 12px.
 - Text is Midnight #073B4C. Muted text is Midnight at 70%.
-- Midnight panels: the dashboard hero and the pipeline summary are Midnight fills, with white figures and Sea Mist #CDD8DB labels. Expected revenue on those panels is Sea Green. These are the only dark surfaces, and the product is light mode only.
+- Midnight panels: the dashboard hero and the pipeline summary are Midnight fills, with white figures and Sea Mist #CDD8DB labels. Expected revenue on those panels is Sea Green. These are the only dark surfaces in light mode. Dark mode is set out below.
 - Sea Green #06D6A0: primary buttons (Midnight text), the active sidebar item, the Won tile on the dashboard (Midnight text), the "Customer" pill, the revenue line and its flat area fill, and the drop slot on the pipeline.
 - Marigold #FFC145: secondary highlights, such as follow-ups due within 7 days, the Edit button on record pages, and the dot for a missing link.
 - Coral #F78C6B: the Proposal stage.
@@ -382,15 +392,40 @@ The same colors are used for stage pills, pipeline column headers, the hero pane
 - Plain business English. Short labels, sentence case, no exclamation marks.
 - Examples: "Add deal", "Log activity", "No deals yet. Add one to start.", "Moved from Proposal to Negotiation", "Delete Jane Smith? Her 2 deals stay, but they lose their main contact. Her 5 activities are deleted too. This can't be undone."
 
+**Dark mode**
+
+Dark mode changes colors only. The layout, type and spacing are the same as in light mode. Each color is a token, and dark mode sets new values for the same tokens, so no screen overrides a color.
+
+- Page background #04232E, a deep Midnight that keeps the feel of the app.
+- Panels, dialogs, cards, the sidebar rail and tooltips are black, with no outline.
+- The Midnight panels (the hero and the pipeline summary) stay Midnight, with the same figures and labels as in light mode.
+- Sea Green, Marigold, Coral, Cerulean and Raspberry keep their fills and text colors.
+- Contrast: text meets WCAG AA. Body text needs 4.5:1, and large text and the focus ring need 3:1.
+
+These parts change in dark mode. The light-mode values are shown for comparison.
+
+| Part | Light mode | Dark mode |
+|---|---|---|
+| Text | Midnight | Sea Mist #CDD8DB |
+| Muted text | Midnight at 70% | Sea Mist at 70% |
+| Input fill | #F0F4F5 | #04232E, with Sea Mist text |
+| Gridlines | Midnight at 8% | Sea Mist at 8% |
+| Won stage | Midnight fill, white text | Sea Mist fill, Midnight text |
+| Lost stage | Midnight at 15% fill, Midnight text | Sea Mist at 15% fill, Sea Mist text |
+| Lead pill | Midnight at 12%, Midnight text | Sea Mist at 12%, Sea Mist text |
+| Pipeline column | Midnight at 6% | Sea Mist at 6% |
+| Row delete icon | Midnight, Raspberry on hover | Sea Mist, Raspberry on hover |
+| Recent activity, other entries | Light grey square | Sea Mist at 12% square |
+
 ### 3.6 Screen layout
 
-- **Sidebar:** a narrow white rail, about 80px wide. At the top is the "A" mark, a Midnight square with a Sea Green letter. Below it are five items, each an icon with a short label underneath: Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is a Sea Green block. There is no sign-in and no user menu. The rail doesn't expand or collapse.
+- **Sidebar:** a narrow rail, about 80px wide, white in light mode and black in dark mode. At the top is the "A" mark, a Midnight square with a Sea Green letter. Below it are five items, each an icon with a short label underneath: Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is a Sea Green block. There is no sign-in and no user menu. The rail doesn't expand or collapse. At the bottom of the rail is the dark mode toggle (2.4).
 - **Page header:** the tagline or hint line above the page title, as described under Type. The primary action is on the right. On the dashboard, today's date sits beside the action.
 - **Dashboard:**
   - Row 1: the hero panel (about half the width), then the Won tile, then the Follow-ups tile.
   - Row 2: the revenue line chart (wider) and the deals bar chart, side by side.
   - Row 3: the funnel, the follow-ups list and recent activity, side by side. In recent activity, stage change entries have a Midnight icon square with a Sea Green arrow. Other entry types have a light grey square.
-- **Pipeline:** the Midnight summary panel, then the six columns. Each column is a rounded container tinted with Midnight at 6%. At the top of each column is a header block filled with its stage color, showing the stage name, the count, the total value, and "Expected $x" for open stages or "Closed and won" or "Closed and lost" for the others. Under the header are white cards, then a white Add deal button. On a card, the value is 16px mono and the probability sits in a small grey chip. The board scrolls sideways when it is wider than the screen (decision 7).
+- **Pipeline:** the Midnight summary panel, then the six columns. Each column is a rounded container tinted with Midnight at 6%, or Sea Mist at 6% in dark mode. At the top of each column is a header block filled with its stage color, showing the stage name, the count, the total value, and "Expected $x" for open stages or "Closed and won" or "Closed and lost" for the others. Under the header are white cards, then a white Add deal button. In dark mode, the cards and the button are black. On a card, the value is 16px mono and the probability sits in a small grey chip. The board scrolls sideways when it is wider than the screen (decision 7).
 - **Record pages:** two columns on desktop. Details and related records on the left, about 40% wide. The timeline on the right, about 60%. They use the same panels, radii and type as the dashboard.
 
 ### 3.7 Build notes
