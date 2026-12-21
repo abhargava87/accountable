@@ -33,6 +33,7 @@ const LIGHT_COLORS: Record<string, string> = {
   '--color-grid': 'rgba(7, 59, 76, 0.08)',
   '--color-cursor': 'rgba(7, 59, 76, 0.05)',
   '--color-overlay': 'rgba(7, 59, 76, 0.35)',
+  '--color-placeholder': '#757575',
   '--stage-new': '#06d6a0',
   '--stage-qualified': '#ffc145',
   '--stage-proposal': '#f78c6b',
@@ -105,6 +106,7 @@ const BODY_TEXT: ContrastPair[] = [
   { label: 'muted text on a panel', text: '--color-muted', surface: ['--color-page', '--color-panel'], minimum: BODY },
   { label: 'text on a column', text: '--color-ink', surface: COLUMN, minimum: BODY },
   { label: 'muted text on a column', text: '--color-muted', surface: COLUMN, minimum: BODY },
+  { label: 'placeholder text on the page', text: '--color-placeholder', surface: ['--color-page'], minimum: BODY },
   {
     label: 'text on a hovered row',
     text: '--color-ink',

@@ -403,6 +403,10 @@ button:disabled {
   min-width: 0;
 }
 
+::placeholder {
+  color: var(--color-placeholder);
+}
+
 .data-table {
   width: 100%;
   border-collapse: separate;

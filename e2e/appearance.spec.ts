@@ -118,6 +118,14 @@ test('dark mode keeps the pipeline summary Midnight and the Won head Sea Mist', 
   await expect(page.locator('.column-head.stage-negotiation')).toHaveCSS('color', DARK.panel);
 });
 
+test('dark mode gives the search placeholder the muted text colour', async ({ page }) => {
+  await switchToDark(page);
+  await page.goto('/organizations');
+  const placeholder = page.getByPlaceholder('Search organizations');
+  const color = await placeholder.evaluate((input) => getComputedStyle(input, '::placeholder').color);
+  expect(color).toBe('rgba(205, 216, 219, 0.7)');
+});
+
 test('a keyboard-focused control shows a Cerulean ring in dark mode', async ({ page }) => {
   await switchToDark(page);
   await page.keyboard.press('Tab');

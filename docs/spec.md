@@ -419,6 +419,11 @@ These parts change in dark mode. The light-mode values are shown for comparison.
 | Pipeline column | Midnight at 6% | Sea Mist at 6% |
 | Row delete icon | Midnight, Raspberry on hover | Sea Mist, Raspberry on hover |
 | Recent activity, other entries | Light grey square | Sea Mist at 12% square |
+| Record timeline icon | Page colour, #F0F4F5 | Sea Mist at 12% square. A stage change keeps its Midnight square |
+| Placeholder text in search boxes | #757575, the browser's default | Sea Mist at 70% |
+| Drop slot fill | Sea Green at 25% | Sea Green at 30% |
+| Shadows | Midnight at 4% to 22% | Black at 35% to 60% |
+| Dialog backdrop | Midnight at 35% | Black at 60% |
 
 ### 3.6 Screen layout
 

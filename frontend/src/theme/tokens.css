@@ -30,6 +30,8 @@
   --color-grid: rgba(7, 59, 76, 0.08);
   --color-cursor: rgba(7, 59, 76, 0.05);
   --color-overlay: rgba(7, 59, 76, 0.35);
+  /* The browser's default grey for placeholder text, copied exactly so light mode doesn't change. */
+  --color-placeholder: #757575;
 
   /* The count and the value note in a column head. Dark mode uses full colour, since faded text fails contrast. */
   --opacity-figure: 0.8;
@@ -96,6 +98,8 @@
   --color-grid: rgba(205, 216, 219, 0.08);
   --color-cursor: rgba(205, 216, 219, 0.08);
   --color-overlay: rgba(0, 0, 0, 0.6);
+  /* The browser's grey is 3.5:1 on the dark page, so placeholder text uses the muted text colour (spec 3.5). */
+  --color-placeholder: var(--color-muted);
 
   /* The spec gives no dark shadows. These lift black panels off a deep page, with darker shadows. */
   --opacity-figure: 1;
