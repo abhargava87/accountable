@@ -11,7 +11,7 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STATUS.md`: what's done so far
 - `docs/REVIEW.md`: the review policy
 
-When a change alters how the product works, update `docs/spec.md` in the same change, so it keeps describing the whole product.
+When a change alters how the product works, update `docs/spec.md` in the same change, so it keeps describing the whole product. Before you call a change done, list each value, rule and message it adds or changes, such as a colour, a limit or an error message, and check that spec.md states each one.
 
 ## Tests
 
