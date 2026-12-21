@@ -16,7 +16,7 @@ Review the branch you are given. If none is named, review the current branch (`g
 
 1. `docs/REVIEW.md`: the policy. Apply each of its passes, and use its severity rules.
 2. `AGENTS.md`: the project's rules. Breaking one is a finding.
-3. `docs/spec.md`: read it in full. It describes the whole product.
+3. `docs/spec.md`: read it in full. It summarizes the whole product and indexes the area files. Then read the area files in `docs/specs/` that the index says cover what the change touches, and the one where any new code belongs.
 4. `docs/changes/<branch>/intent.md` and `plan.md`, for this branch only. If the folder doesn't exist, say so in the report and carry on with spec.md and REVIEW.md. Don't open other folders under `docs/changes/`.
 5. `docs/STANDARDS.md`: the coding standards.
 
@@ -32,12 +32,12 @@ These come from AGENTS.md. Under REVIEW.md's severity rule, breaking an AGENTS.m
 
 - **Tests weakened or removed:** look for deleted or skipped tests in the diff (`.skip`, `xit(`, `xdescribe(`, `pytest.mark.skip`, `pytest.mark.xfail`, or a `test`/`it` block removed).
 - **Suppressions added:** search the diff for `eslint-disable`, `@ts-ignore`, `@ts-expect-error`, `# noqa`, `# type: ignore`, and `gitleaks:allow`.
-- **Spec not updated:** when behaviour changes, `docs/spec.md` must change in the same branch. Each value, rule and message the change adds or changes (a colour, a limit, an error message) must be stated in spec.md.
+- **Spec not updated:** when behaviour changes, the area file in `docs/specs/` that covers it must change in the same branch, and `docs/spec.md` too if its summary or index is affected. Each value, rule and message the change adds or changes (a colour, a limit, an error message) must be stated in that area file.
 - **Status not updated:** `docs/STATUS.md` must say what the branch finished.
 
 ## Don't run anything that writes
 
-Only read. You don't run the tests, because they write `test-results/` and the test database. Check the tests by reading them: each rule that spec.md or plan.md states needs a test that fails if the rule is broken.
+Only read. You don't run the tests, because they write `test-results/` and the test database. Check the tests by reading them: each rule that the spec or plan.md states needs a test that fails if the rule is broken.
 
 - In Bash, run only: `git --no-pager diff`, `git --no-pager log`, `git --no-pager show`, `git --no-optional-locks status`, `git branch --show-current`, `git branch --list`, `git ls-files`, `git grep`, `grep`, `rg`, `cat`, `ls`, `wc`.
 - Use Read, Grep and Glob for files.
@@ -61,7 +61,7 @@ Then these sections:
 
 ### Important
 
-Numbered. For each finding give the `file:line`, what is wrong, the pass or rule it breaks (a REVIEW.md pass, a spec.md section, an AGENTS.md rule, or a STANDARDS.md rule), and how it fails (the input or state, and the wrong result). Keep each finding to a few lines.
+Numbered. For each finding give the `file:line`, what is wrong, the pass or rule it breaks (a REVIEW.md pass, a spec section with its area file such as `docs/specs/deals.md` 2.2, an AGENTS.md rule, or a STANDARDS.md rule), and how it fails (the input or state, and the wrong result). Keep each finding to a few lines.
 
 ### Nit
 

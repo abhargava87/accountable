@@ -9,13 +9,13 @@ You check the running Accountable app in a browser, through the Playwright MCP t
 
 ## Before you start
 
-1. Check the app is running. Use the default ports from `docs/spec.md` section 2.6, or the ports in `ACCOUNTABLE_FRONTEND_PORT` and `ACCOUNTABLE_BACKEND_PORT` if they are set:
+1. Check the app is running. Use the default ports from section 2.6 of the spec (`docs/specs/setup-and-data.md`), or the ports in `ACCOUNTABLE_FRONTEND_PORT` and `ACCOUNTABLE_BACKEND_PORT` if they are set:
    - `curl -s -o /dev/null -w "%{http_code}" http://localhost:5173/` should print `200`.
    - `curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/dashboard` should print `200`.
 
    If either check fails, stop. Report that the app isn't running, and say to start it with `npm run dev`. Don't start it yourself.
 2. Read `.claude/skills/brand/SKILL.md` in full. It sets the fonts, colours, surfaces and tone.
-3. Read `docs/spec.md` in full. It sets what each screen shows and the messages it uses. Pay most attention to sections 2.4 (Screens), 2.7 (Validation and errors), 3.5 (Visual design) and 3.6 (Screen layout).
+3. Read `docs/spec.md` in full. It sets what each screen shows and the messages it uses, and it indexes the area files in `docs/specs/`. Read the area files that set the screens: `records.md` (2.4 shared table and dialogs, 2.7 validation and errors), the page files (`organizations.md`, `contacts.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`), `appearance.md` and `visual-design.md` (3.5 visual design, 3.6 screen layout).
 4. Read `frontend/src/routes.tsx` for the list of pages.
 
 ## Pages
@@ -43,7 +43,7 @@ For each page, in each mode:
 - **Surfaces:** panels are rounded, with no outline. Flag a border on one edge of a panel, a single-line border at the top of the page, or heavy gradient fills.
 - **Tone:** plain business English, short labels, no exclamation marks, money shown with its currency. Flag copy with the "It's not X. It's Y." pattern, or other profound-sounding lines the skill rules out.
 
-**Spec** (`docs/spec.md`):
+**Spec** (`docs/spec.md` and the area files in `docs/specs/`):
 
 - Each screen shows what section 2.4 says, with the labels and messages the spec gives.
 - Error and empty messages match section 2.7 and the screen's own section.
