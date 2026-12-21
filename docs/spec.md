@@ -52,7 +52,7 @@ The choices that shape the product. Each is also stated in the section it points
 | 10 | No migrations | There is no migration tool yet. A schema change means running `npm run seed`, which replaces the data. Before real data is kept, a migration tool is added first. | 3.2 |
 | 11 | Visual direction | Mockup C: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the visual reference. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
 | 12 | Dark mode | A toggle at the bottom of the sidebar, on every page. Light mode is the default, and the choice is remembered in the browser. The layout is the same in both modes. | 2.4, 3.5, 3.6 |
-| 13 | Contrast in dark mode | WCAG AA: body text needs 4.5:1, and large text and the focus ring need 3:1. | 3.5 |
+| 13 | Contrast in dark mode | WCAG AA: body text needs 4.5:1, and large text and the focus ring need 3:1. Text on Cerulean and Raspberry is black in dark mode, since white fails the 4.5:1 rule on them. | 3.5 |
 
 ## 2. Requirements
 
@@ -399,7 +399,7 @@ Dark mode changes colors only. The layout, type and spacing are the same as in l
 - Page background #04232E, a deep Midnight that keeps the feel of the app.
 - Panels, dialogs, cards, the sidebar rail and tooltips are black, with no outline.
 - The Midnight panels (the hero and the pipeline summary) stay Midnight, with the same figures and labels as in light mode.
-- Sea Green, Marigold, Coral, Cerulean and Raspberry keep their fills and text colors.
+- Sea Green, Marigold, Coral, Cerulean and Raspberry keep their fills. The text on Cerulean and Raspberry is black in dark mode, not white (decision 13). Light mode keeps white there.
 - Contrast: text meets WCAG AA. Body text needs 4.5:1, and large text and the focus ring need 3:1.
 
 These parts change in dark mode. The light-mode values are shown for comparison.
@@ -412,6 +412,9 @@ These parts change in dark mode. The light-mode values are shown for comparison.
 | Gridlines | Midnight at 8% | Sea Mist at 8% |
 | Won stage | Midnight fill, white text | Sea Mist fill, Midnight text |
 | Lost stage | Midnight at 15% fill, Midnight text | Sea Mist at 15% fill, Sea Mist text |
+| Text on Cerulean and Raspberry (Negotiation, Qualified, Late, Overdue, Delete) | White | Black |
+| Column head count and note | Midnight at 80% and 85% | Midnight at full strength, for contrast |
+| Drop slot text | Midnight | Sea Mist |
 | Lead pill | Midnight at 12%, Midnight text | Sea Mist at 12%, Sea Mist text |
 | Pipeline column | Midnight at 6% | Sea Mist at 6% |
 | Row delete icon | Midnight, Raspberry on hover | Sea Mist, Raspberry on hover |

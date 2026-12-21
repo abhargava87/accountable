@@ -9,15 +9,10 @@ describe('stage colours', () => {
     expect(stageFill('qualified')).toBe('var(--stage-qualified)');
   });
 
-  it('writes Midnight text on the light stages', () => {
-    for (const stage of ['new', 'qualified', 'proposal', 'lost'] as const) {
-      expect(stageInk(stage)).toBe('#073B4C');
+  it('takes the text colour of each stage from its ink token, so dark mode can change it in one place', () => {
+    for (const stage of ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as const) {
+      expect(stageInk(stage)).toBe(`var(--stage-${stage}-ink)`);
     }
-  });
-
-  it('writes white text on Negotiation and Won', () => {
-    expect(stageInk('negotiation')).toBe('#FFFFFF');
-    expect(stageInk('won')).toBe('#FFFFFF');
   });
 });
 

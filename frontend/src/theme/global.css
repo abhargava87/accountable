@@ -73,6 +73,8 @@ button:disabled {
 }
 
 .rail {
+  display: flex;
+  flex-direction: column;
   background: var(--color-panel);
   border-radius: var(--radius-panel);
   margin: 16px 0 16px 16px;
@@ -93,7 +95,7 @@ button:disabled {
   width: 44px;
   height: 44px;
   border-radius: 14px;
-  background: var(--color-ink);
+  background: var(--color-midnight);
   color: var(--color-sea);
   display: grid;
   place-items: center;
@@ -124,8 +126,24 @@ button:disabled {
 
 .rail-link.active {
   background: var(--color-sea);
-  color: var(--color-ink);
+  color: var(--color-midnight);
   font-weight: 600;
+}
+
+/* The theme toggle sits at the foot of the rail, styled like a rail link (spec 2.4). */
+.theme-toggle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: auto -6px 0;
+  padding: 10px 2px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--color-muted);
 }
 
 .content {
@@ -199,12 +217,12 @@ button:disabled {
 
 .btn {
   background: var(--color-sea);
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .btn-secondary {
   background: var(--color-marigold);
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .btn-text {
@@ -214,7 +232,7 @@ button:disabled {
 
 .btn-danger {
   background: var(--color-raspberry);
-  color: var(--color-white);
+  color: var(--color-on-alert);
 }
 
 .icon-button {
@@ -249,12 +267,12 @@ button:disabled {
 .pill-late,
 .pill-overdue {
   background: var(--color-raspberry);
-  color: var(--color-white);
+  color: var(--color-on-alert);
 }
 
 .pill-due {
   background: var(--color-marigold);
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .pill-done {
@@ -270,7 +288,7 @@ button:disabled {
 
 .pill-qualified {
   background: var(--color-cerulean);
-  color: var(--color-white);
+  color: var(--color-on-cerulean);
 }
 
 .pill-neutral {
@@ -280,40 +298,37 @@ button:disabled {
 
 .pill-customer {
   background: var(--color-sea);
-  color: var(--color-ink);
-}
-
-.stage-pill.stage-new,
-.stage-pill.stage-proposal,
-.stage-pill.stage-qualified {
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .stage-pill.stage-new {
   background: var(--stage-new);
+  color: var(--stage-new-ink);
 }
 
 .stage-pill.stage-qualified {
   background: var(--stage-qualified);
+  color: var(--stage-qualified-ink);
 }
 
 .stage-pill.stage-proposal {
   background: var(--stage-proposal);
+  color: var(--stage-proposal-ink);
 }
 
 .stage-pill.stage-negotiation {
   background: var(--stage-negotiation);
-  color: var(--color-white);
+  color: var(--stage-negotiation-ink);
 }
 
 .stage-pill.stage-won {
   background: var(--stage-won);
-  color: var(--color-white);
+  color: var(--stage-won-ink);
 }
 
 .stage-pill.stage-lost {
   background: var(--stage-lost);
-  color: var(--color-ink);
+  color: var(--stage-lost-ink);
 }
 
 /* Forms */
@@ -543,7 +558,7 @@ button:disabled {
 
 .checkbox[data-state='checked'] {
   background: var(--color-sea);
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .checkbox-indicator {
@@ -684,12 +699,12 @@ button:disabled {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--color-page);
+  background: var(--color-timeline-icon);
   color: var(--color-ink);
 }
 
 .timeline-icon.is-stage {
-  background: var(--color-ink);
+  background: var(--color-midnight);
   color: var(--color-sea);
 }
 
@@ -767,7 +782,7 @@ button:disabled {
   padding: 22px 30px;
   margin-bottom: 20px;
   border-radius: var(--radius-panel);
-  background: var(--color-ink);
+  background: var(--color-midnight);
 }
 
 .summary-label {
@@ -806,7 +821,7 @@ button:disabled {
 }
 
 .column.is-over {
-  background: rgba(6, 214, 160, 0.12);
+  background: var(--color-drop-column);
 }
 
 .column-head {
@@ -817,32 +832,32 @@ button:disabled {
 
 .column-head.stage-new {
   background: var(--stage-new);
-  color: var(--color-ink);
+  color: var(--stage-new-ink);
 }
 
 .column-head.stage-qualified {
   background: var(--stage-qualified);
-  color: var(--color-ink);
+  color: var(--stage-qualified-ink);
 }
 
 .column-head.stage-proposal {
   background: var(--stage-proposal);
-  color: var(--color-ink);
+  color: var(--stage-proposal-ink);
 }
 
 .column-head.stage-negotiation {
   background: var(--stage-negotiation);
-  color: var(--color-white);
+  color: var(--stage-negotiation-ink);
 }
 
 .column-head.stage-won {
   background: var(--stage-won);
-  color: var(--color-white);
+  color: var(--stage-won-ink);
 }
 
 .column-head.stage-lost {
   background: var(--stage-lost);
-  color: var(--color-ink);
+  color: var(--stage-lost-ink);
 }
 
 .column-title {
@@ -856,7 +871,7 @@ button:disabled {
 .column-title .num {
   font-size: 13px;
   font-weight: 500;
-  opacity: 0.8;
+  opacity: var(--opacity-figure);
 }
 
 .column-value {
@@ -871,7 +886,7 @@ button:disabled {
   font-family: var(--font-mono);
   font-size: 12px;
   margin-top: 2px;
-  opacity: 0.85;
+  opacity: var(--opacity-note);
 }
 
 .column-cards {
@@ -883,7 +898,7 @@ button:disabled {
   border-radius: 14px;
   padding: 14px;
   margin-bottom: 8px;
-  box-shadow: 0 1px 2px rgba(7, 59, 76, 0.06);
+  box-shadow: var(--shadow-card);
   cursor: grab;
 }
 
@@ -900,7 +915,7 @@ button:disabled {
   width: 234px;
   cursor: grabbing;
   transform: rotate(-2.5deg);
-  box-shadow: 0 18px 40px rgba(7, 59, 76, 0.22);
+  box-shadow: var(--shadow-drag);
 }
 
 .deal-card-name {
@@ -953,11 +968,12 @@ button:disabled {
   height: 24px;
   margin: -6px 0 8px;
   border-radius: 12px;
-  background: rgba(6, 214, 160, 0.25);
+  background: var(--color-drop-slot);
   display: grid;
   place-items: center;
   font-size: 12px;
   font-weight: 600;
+  /* The slot is a tint of Sea Green, so its text follows the mode's ink, not the fixed Midnight. */
   color: var(--color-ink);
 }
 
@@ -1015,7 +1031,7 @@ button:disabled {
 
 /* The hero is the one Midnight panel: white figures, Sea Green for expected revenue */
 .hero {
-  background: var(--color-ink);
+  background: var(--color-midnight);
   color: var(--color-white);
   padding: 28px 30px;
   display: flex;
@@ -1062,7 +1078,7 @@ button:disabled {
 }
 
 .strip:empty {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--color-strip-empty);
 }
 
 .strip-part {
@@ -1134,11 +1150,11 @@ button:disabled {
 
 .tile-won {
   background: var(--color-sea);
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .tile-won .muted {
-  color: var(--color-ink);
+  color: var(--color-midnight);
 }
 
 .panel-head-actions {
@@ -1271,12 +1287,12 @@ button:disabled {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  background: var(--color-tint);
+  background: var(--color-activity);
   color: var(--color-ink);
 }
 
 .act-icon.is-stage {
-  background: var(--color-ink);
+  background: var(--color-midnight);
   color: var(--color-sea);
 }
 

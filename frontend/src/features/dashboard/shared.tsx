@@ -1,28 +1,16 @@
-// Pieces the dashboard panels share: stage colors, the panel heading, record links and chart colors.
+// Pieces the dashboard panels share: stage colors, the panel heading and record links.
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import type { StageKey } from '../../api/types';
 
-// Stage fills come from the CSS tokens, so HTML elements and pills use one source (spec 3.5).
+// Stage fills and the text on them come from the CSS tokens, so HTML elements and pills use one source (spec 3.5).
 export function stageFill(key: StageKey): string {
   return `var(--stage-${key})`;
 }
 
-// Midnight text on the light stages, white on Negotiation and Won (spec 3.5, stage colors).
 export function stageInk(key: StageKey): string {
-  return key === 'negotiation' || key === 'won' ? '#FFFFFF' : '#073B4C';
+  return `var(--stage-${key}-ink)`;
 }
-
-// SVG attributes can't read CSS variables, so charts use the brand hex values.
-export const CHART = {
-  sea: '#06D6A0',
-  cerulean: '#118AB2',
-  ink: '#073B4C',
-  white: '#FFFFFF',
-  grid: 'rgba(7, 59, 76, 0.08)',
-  axisText: 'rgba(7, 59, 76, 0.7)',
-  axisTick: { fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fill: 'rgba(7, 59, 76, 0.7)' },
-} as const;
 
 export function PanelHead({ title, meta, children }: { title: string; meta?: string; children?: ReactNode }) {
   return (

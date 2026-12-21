@@ -1,7 +1,10 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
 import { cloneElement, type ReactElement } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DASHBOARD } from '../../test/fixtures';
+import { themeStore } from '../../theme/theme';
 import { DealsChart, RevenueChart } from './charts';
 
 // jsdom has no layout, so Recharts would draw nothing at all. This gives each chart a fixed size, so its labels and
@@ -97,5 +100,63 @@ describe('deals chart', () => {
     pointAt(container, 60);
     expect(await screen.findByText('1 deal won')).toBeInTheDocument();
     expect(screen.getByText('Jan', { selector: '.chart-tooltip-label' })).toBeInTheDocument();
+  });
+});
+
+// The charts read their colours from the tokens, so the real token sheet is loaded for these tests.
+describe('chart colours follow the mode', () => {
+  const tokensCss = readFileSync(path.join(__dirname, '../../theme/tokens.css'), 'utf8');
+
+  beforeEach(() => {
+    const style = document.createElement('style');
+    style.textContent = tokensCss;
+    document.head.append(style);
+    themeStore.setTheme('light');
+  });
+
+  afterEach(() => {
+    document.head.querySelectorAll('style').forEach((style) => style.remove());
+    themeStore.setTheme('light');
+  });
+
+  function switchTo(mode: 'light' | 'dark') {
+    act(() => themeStore.setTheme(mode));
+  }
+
+  it('draws the revenue line and its gridlines in the light colours, then in the dark ones', () => {
+    const { container } = render(<RevenueChart months={MONTHS} />);
+    const line = container.querySelector('.recharts-area-curve');
+    const grid = container.querySelector('.recharts-cartesian-grid line');
+    expect(line).toHaveAttribute('stroke', '#06d6a0');
+    expect(grid).toHaveAttribute('stroke', 'rgba(7, 59, 76, 0.08)');
+
+    switchTo('dark');
+
+    expect(line).toHaveAttribute('stroke', '#06d6a0');
+    expect(grid).toHaveAttribute('stroke', 'rgba(205, 216, 219, 0.08)');
+  });
+
+  it('draws the axis labels and the bars in the mode colours', () => {
+    const { container } = render(<DealsChart months={MONTHS} />);
+    const bar = container.querySelector('.recharts-bar-rectangle path');
+    const tick = container.querySelector('.recharts-cartesian-axis-tick-value');
+    expect(bar).toHaveAttribute('fill', '#118ab2');
+    expect(tick).toHaveAttribute('fill', 'rgba(7, 59, 76, 0.7)');
+
+    switchTo('dark');
+
+    expect(tick).toHaveAttribute('fill', 'rgba(205, 216, 219, 0.7)');
+  });
+
+  it('shades the tooltip cursor in the mode colour when the pointer is over the deals chart', async () => {
+    const { container } = render(<DealsChart months={MONTHS} />);
+    pointAt(container, 174);
+    await screen.findByText('2 deals won');
+    const cursor = container.querySelector('.recharts-tooltip-cursor');
+    expect(cursor).toHaveAttribute('fill', 'rgba(7, 59, 76, 0.05)');
+
+    switchTo('dark');
+
+    expect(cursor).toHaveAttribute('fill', 'rgba(205, 216, 219, 0.08)');
   });
 });

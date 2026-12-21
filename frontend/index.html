@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Dark mode is set before the first paint, so a reload in dark mode doesn't flash light. The key matches theme.ts.
+      try {
+        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {
+        // Storage is blocked: the page stays light, as theme.ts does.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>
