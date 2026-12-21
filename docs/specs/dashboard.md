@@ -16,7 +16,7 @@ The figures use the deal rules in [deals.md](deals.md), R7 and R8. Follow-ups an
 - Pipeline funnel: five stepped columns, from New to Won, each labeled with its stage, value, deal count and share of the New value. A column's value is the total of Won deals plus open deals at that stage or a later one. Lost deals are left out. The columns get shorter from left to right (decision 5).
 - Follow-ups: the list behind the tile, oldest first. Each row shows its date, the record it belongs to, its description and a checkbox. Ticking the checkbox marks it done and removes it from the list.
 - Recent activity: the latest 10 entries across all records, stage change entries included, newest first. Each entry links to its record.
-- Months are calendar months by close date, in local time. Dashboard figures refresh after every save.
+- Months are calendar months by close date, in the team time zone (2.6). Dashboard figures refresh after every save.
 
 ## 3.6 Screen layout
 

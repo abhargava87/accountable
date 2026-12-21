@@ -15,4 +15,4 @@ Deleting an organization follows [records.md](records.md), 2.3.
 
 **Organizations**
 - Table: name, industry, website, number of contacts, number of deals.
-- Page: details (website, industry, notes) with Edit, then a contacts table and a deals table. No timeline.
+- Page: details (website, industry, notes) and who added it, with Edit, then a contacts table and a deals table. No timeline.

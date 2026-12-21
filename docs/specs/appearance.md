@@ -7,9 +7,10 @@ The colors for light mode are in [visual-design.md](visual-design.md). The choic
 ## 2.4 Screens
 
 **Appearance** (every page)
-- A toggle at the bottom of the sidebar switches between light and dark mode. Its label names the mode it switches to: "Dark" in light mode, "Light" in dark mode.
+- The theme is chosen in the user menu (2.9): Light, Dark or System. The menu marks the current choice.
+- System follows the device's own light or dark setting.
 - Light mode is the default. The app remembers the choice in this browser, so it's still set after a reload or an app restart.
-- Dark mode changes colors only. Charts, dialogs, tooltips and messages follow the mode too, using the colors in 3.5.
+- Dark mode changes colors only. When System follows a dark device, it does the same. Charts, dialogs, tooltips, the user menu, the search results and messages follow the mode too, using the colors in 3.5.
 
 ## 3.5 Visual design
 
@@ -18,7 +19,7 @@ The colors for light mode are in [visual-design.md](visual-design.md). The choic
 Dark mode changes colors only. The layout, type and spacing are the same as in light mode. Each color is a token, and dark mode sets new values for the same tokens, so no screen overrides a color.
 
 - Page background #04232E, a deep Midnight that keeps the feel of the app.
-- Panels, dialogs, cards, the sidebar rail and tooltips are black, with no outline.
+- Panels, dialogs, cards, the sidebar rail, the user menu, the search results and tooltips are black, with no outline.
 - The Midnight panels (the hero and the pipeline summary) stay Midnight, with the same figures and labels as in light mode.
 - Sea Green, Marigold, Coral, Cerulean and Raspberry keep their fills. The text on Cerulean and Raspberry is black in dark mode, not white (decision 13). Light mode keeps white there.
 - Contrast: text meets WCAG AA. Body text needs 4.5:1, and large text and the focus ring need 3:1.

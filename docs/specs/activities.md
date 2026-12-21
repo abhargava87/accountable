@@ -20,7 +20,7 @@ Stage change entries are written by rule R6 in [deals.md](deals.md). Follow-ups 
 
 **Timeline** (on contact and deal pages)
 - Newest first, by when each entry happened.
-- Each entry shows a type icon, its description or stage change text, and its date and time. On a contact's page, an entry from one of its deals also shows that deal's name. Its deals are the deals where it is the main contact.
+- Each entry shows a type icon, its description or stage change text, its date and time, and who added it. A stage change entry shows the person who moved the deal. On a contact's page, an entry from one of its deals also shows that deal's name. Its deals are the deals where it is the main contact.
 - Follow-ups show as a pill: "Follow-up Dec 20, 2026" in Marigold when due within 7 days, "Overdue" in Raspberry when past due and not done. A done follow-up shows "Done" in muted text.
 - Each activity has a checkbox to mark it done, and edit and delete buttons. Stage change entries have none of these.
 - Log activity opens a dialog with: type (note, call or email), when (defaults to now), description, and an optional follow-up date. When editing, it also has a Done checkbox.

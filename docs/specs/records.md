@@ -2,7 +2,13 @@
 
 The summary and the index of the whole spec are in [spec.md](../spec.md). Section numbers are the spec's.
 
-This file holds what every record shares: the tables, the add and edit dialogs, deleting, and validation. Each record's own fields are in its file: [organizations.md](organizations.md), [contacts.md](contacts.md), [deals.md](deals.md) and [activities.md](activities.md).
+This file holds what every record shares: who added it, the tables, the add and edit dialogs, deleting, and validation. Each record's own fields are in its file: [organizations.md](organizations.md), [contacts.md](contacts.md), [deals.md](deals.md) and [activities.md](activities.md).
+
+## 2.1 Who added a record
+
+Every organization, contact, deal and activity records who added it and who last changed it. The record's page shows the adder in its details, as "Added by Jane Smith". Each timeline entry shows the same line after its date and time, stage change entries included. A stage change entry is added by the person who moved the deal. The app doesn't show who last changed a record. Names come from sign-in (2.9).
+
+Sample records have no adder, so they show no "Added by" line (2.5).
 
 ## 2.3 Deleting
 

@@ -50,7 +50,7 @@ The same colors are used for stage pills, pipeline column headers, the hero pane
 - The dashboard gets its impact from large figures, clear charts and the stage colors.
 
 **Buttons and inputs**
-- Primary (Sea Green, Midnight text): Add, Save, Log activity.
+- Primary (Sea Green, Midnight text): Add, Save, Log activity, Sign in.
 - Secondary (Marigold, Midnight text): Edit on record pages.
 - Cancel is a text button. Delete in a confirmation is Raspberry with white text. Row delete icons are Midnight and turn Raspberry on hover.
 - Inputs are filled #F0F4F5 with a 10px radius and no border. Keyboard focus shows a 3px Cerulean ring. This is the one outline in the app, and it appears only on keyboard focus.
@@ -65,11 +65,14 @@ The same colors are used for stage pills, pipeline column headers, the hero pane
 
 **Tone**
 - Plain business English. Short labels, sentence case, no exclamation marks.
-- Examples: "Add deal", "Log activity", "No deals yet. Add one to start.", "Moved from Proposal to Negotiation", "Delete Jane Smith? Her 2 deals stay, but they lose their main contact. Her 5 activities are deleted too. This can't be undone."
+- Examples: "Add deal", "Log activity", "Sign in", "Sign out", "No deals yet. Add one to start.", "No matches for "acme".", "Added by Jane Smith", "Moved from Proposal to Negotiation", "Delete Jane Smith? Her 2 deals stay, but they lose their main contact. Her 5 activities are deleted too. This can't be undone."
 
 ## 3.6 Screen layout
 
-- **Sidebar:** a narrow rail, about 80px wide, white in light mode and black in dark mode. At the top is the "A" mark, a Midnight square with a Sea Green letter. Below it are five items, each an icon with a short label underneath: Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is a Sea Green block. There is no sign-in and no user menu. The rail doesn't expand or collapse. At the bottom of the rail is the dark mode toggle (2.4).
+- **Sidebar:** a narrow rail, about 80px wide, white in light mode and black in dark mode. At the top is the "A" mark, a Midnight square with a Sea Green letter. Below it are five items, each an icon with a short label underneath: Dashboard, Organizations, Contacts, Deals, Pipeline. The active item is a Sea Green block. The rail doesn't expand or collapse, and it has no controls. The theme and sign-out are in the user menu (2.9).
+- **Top bar:** across the top of every signed-in page, to the right of the rail and above the page header. The search box (2.10) is on the left and the user menu is on the right. The bar sits on the page background, with no panel and no line under it. The search box is an input, as under Buttons and inputs. Its results open in a white panel under it, black in dark mode, with a shadow.
+- **User menu:** a round Sea Green button with the person's initials in Midnight. Clicking it opens a white panel, black in dark mode, with a 14px radius and a shadow. The panel holds the person's name, the theme choice (Light, Dark and System, with the current one marked by a Sea Green block), and a Sign out text button.
+- **Sign-in screen:** shown in place of every page when signed out. There is no sidebar and no top bar. A white panel, black in dark mode, with a 20px radius, sits centered on the page background. It holds the "A" mark, the heading "Sign in to Accountable", the Email and Password inputs, and a Sea Green Sign in button.
 - **Page header:** the tagline or hint line above the page title, as described under Type. The primary action is on the right. On the dashboard, today's date sits beside the action.
 - **Record pages:** two columns on desktop. Details and related records on the left, about 40% wide. The timeline on the right, about 60%. They use the same panels, radii and type as the dashboard.
 

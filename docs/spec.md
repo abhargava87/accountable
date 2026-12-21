@@ -6,24 +6,27 @@ This summarizes all of Accountable as it is built today. It's the first thing to
 
 A small business keeps track of its customers and sales in spreadsheets, inboxes and people's heads. Nobody can see at a glance which companies we deal with, who our contacts are, what's in the sales pipeline, what happened last with a customer or what needs doing next.
 
-Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for one person, running on their own computer. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
+Accountable is a business management system: a sales CRM that will grow into a full Business OS, including ERP. Today it is a complete sales CRM for a small team. Everyone signs in and works on the same records. Think of it as a private Salesforce that does the everyday CRM essentials really well. It should feel sharp, modern and professional, and be a pleasure to use.
 
-It is used by one salesperson, on their own computer every day. No other systems are involved.
+A small sales team uses it in a browser every day. Their data is kept in a hosted Postgres database on Supabase, which also handles sign-in. No other systems are involved.
 
 ## 1. Scope
 
 In the product today:
+- Sign-in with an email and password, and a user menu (2.9).
+- Who added each record and activity, shown on the record's page and in its timeline (2.1).
+- Search in the top bar for organizations, contacts and deals (2.10).
 - Five sections: Dashboard, Organizations, Contacts, Deals and Pipeline (2.4).
 - Four kinds of record: organizations, contacts, deals and activities (2.1).
 - Timelines and follow-ups (2.4), sample data and reset (2.5), and data that persists (2.6).
-- Light and dark mode, with a toggle on every page (2.4, 3.5).
-- A local run, with tests (2.6, 2.8).
+- Light, dark and System themes, chosen from the user menu (2.4, 3.5).
+- A local run, with tests (2.6, 2.8), and a deployment on Render (2.8).
 
 Not in the product yet:
-- Sign-in, user accounts or several users, and a record of who did what.
-- Several people sharing the same data.
-- Making Accountable available to people beyond the computer it runs on.
-- Following the device's own dark mode setting.
+- Roles and permissions. Everyone can do everything (2.9).
+- A log of every change, with who made it.
+- Signing in with Google, magic links or a password reset (2.9).
+- Moving the data in the local SQLite file to Supabase (2.6).
 - A layout for phones.
 - AI features.
 - Email, calendar or phone integrations.
@@ -48,11 +51,17 @@ The choices that shape the product. Each is also stated in the section it points
 | 6 | Currency format | "$12,500". The dollar sign is the currency. | 3.5 |
 | 7 | Six columns on a laptop | Six columns, and the board scrolls sideways. The sidebar doesn't collapse. | 3.6 |
 | 8 | Five accent colors, six stages | The four open stages take Sea Green, Marigold, Coral and Cerulean in order. Won is Midnight, and Lost is a faint Midnight tint. Raspberry means attention: late deals, overdue follow-ups and deletes. | 3.5 |
-| 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, and Google Chrome for tests. Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
-| 10 | No migrations | There is no migration tool yet. A schema change means running `npm run seed`, which replaces the data. Before real data is kept, a migration tool is added first. | 3.2 |
+| 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, Google Chrome for tests, and the settings in `.env` (2.6). Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
+| 10 | Migrations | Schema changes are migrations. They run when the app starts, so existing data is kept. `npm run seed` still replaces the data, and it refuses to run against Supabase. | 2.6, 3.2 |
 | 11 | Visual direction | Mockup C: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the visual reference. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
-| 12 | Dark mode | A toggle at the bottom of the sidebar, on every page. Light mode is the default, and the choice is remembered in the browser. The layout is the same in both modes. | 2.4, 3.5, 3.6 |
+| 12 | Theme | The theme is chosen in the user menu: Light, Dark or System. Light is the default, and the choice is remembered in the browser. The layout is the same in every theme. | 2.4, 2.9, 3.5, 3.6 |
 | 13 | Contrast in dark mode | WCAG AA: body text needs 4.5:1, and large text and the focus ring need 3:1. Text on Cerulean and Raspberry is black in dark mode, since white fails the 4.5:1 rule on them. | 3.5 |
+| 14 | Sign-in | Supabase Auth, with an email and password. There is no sign-up page and no password reset. People are added in Supabase's dashboard. Signed out, every page shows the sign-in screen. | 2.9 |
+| 15 | Everyone can do everything | Every team member sees and changes every record. There are no roles. | 2.9 |
+| 16 | Who added a record | Each record and activity shows who added it, by display name. The database also keeps who last changed it, but the app doesn't show that. | 2.1, 2.9 |
+| 17 | One team time zone | "Today", and every date and time, use the team time zone set in `.env`. Each person's browser time zone isn't used. | 2.6, 3.1 |
+| 18 | Search matches names only | The top-bar search matches a record's own name. The table search on each list also matches linked names. | 2.10 |
+| 19 | Data store | The data is in Postgres on Supabase, through SQLAlchemy Core. The local SQLite file isn't moved, and the app no longer uses it. Tests keep their own SQLite files. | 2.6, 3.2 |
 
 ## Index
 
@@ -60,15 +69,17 @@ The detail is in [specs/](specs/), one file per product area. The section number
 
 | File | Covers | Sections |
 |---|---|---|
-| [records.md](specs/records.md) | Shared table and dialog behavior, deleting, validation and errors | 2.3, 2.4 (shared table and dialogs), 2.7 |
+| [records.md](specs/records.md) | Shared table and dialog behavior, who added each record, deleting, validation and errors | 2.1 (who added a record), 2.3, 2.4 (shared table and dialogs), 2.7 |
 | [organizations.md](specs/organizations.md) | The organization record and the organizations screens | 2.1, 2.4 |
 | [contacts.md](specs/contacts.md) | The contact record and the contacts screens | 2.1, 2.4 |
 | [deals.md](specs/deals.md) | The deal record, the stage rules R1 to R8, and the deals screens | 2.1, 2.2, 2.4 |
 | [pipeline.md](specs/pipeline.md) | The pipeline board: layout, cards, drag and keyboard | 2.4, 3.1, 3.4, 3.6 |
 | [activities.md](specs/activities.md) | Activities, stage change entries and the timeline | 2.1, 2.4 |
 | [dashboard.md](specs/dashboard.md) | The dashboard: figures, charts, lists and layout | 2.4, 3.6 |
-| [appearance.md](specs/appearance.md) | Light and dark mode | 2.4, 3.5 |
-| [visual-design.md](specs/visual-design.md) | Type, colors, charts, buttons, tone, and the layouts of the sidebar, page header and record pages | 3.5, 3.6, 3.7 |
-| [setup-and-data.md](specs/setup-and-data.md) | Sample data, starting the app, resetting and keeping data | 2.5, 2.6 |
-| [platform-and-tests.md](specs/platform-and-tests.md) | Browsers, platforms, offline use, and the tests and checks | 2.8 |
+| [appearance.md](specs/appearance.md) | Light, dark and System themes | 2.4, 3.5 |
+| [sign-in.md](specs/sign-in.md) | Sign-in, the sign-in screen, the user menu and names | 2.9 |
+| [search.md](specs/search.md) | The search in the top bar | 2.10 |
+| [visual-design.md](specs/visual-design.md) | Type, colors, charts, buttons, tone, and the layouts of the sidebar, top bar, sign-in screen, page header and record pages | 3.5, 3.6, 3.7 |
+| [setup-and-data.md](specs/setup-and-data.md) | Sample data, starting the app, the settings in `.env`, resetting and keeping data | 2.5, 2.6 |
+| [platform-and-tests.md](specs/platform-and-tests.md) | Browsers, platforms, the internet connection, deploying on Render, and the tests and checks | 2.8 |
 | [architecture.md](specs/architecture.md) | Structure, data model, API, frontend and build notes | 3.1, 3.2, 3.3, 3.4, 3.7 |

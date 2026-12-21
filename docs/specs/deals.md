@@ -41,4 +41,4 @@ The browser gets the stage list and usual probabilities from the API (`GET /api/
 
 **Deals**
 - Table: name, organization, main contact, stage, value, probability, close date. A late deal shows a "Late" pill beside its close date. Default sort: close date, earliest first.
-- Page: a header with name, stage and value. A details panel with links to the organization and main contact, value, probability, close date and Edit. The timeline with a Log activity button.
+- Page: a header with name, stage and value. A details panel with links to the organization and main contact, value, probability, close date, who added it, and Edit. The timeline with a Log activity button.

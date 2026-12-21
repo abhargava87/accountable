@@ -18,4 +18,4 @@ Deleting a contact follows [records.md](records.md), 2.3. A contact's status als
 **Contacts**
 - Above the table, a filter: All, Lead, Qualified, Customer, each with its count. The filter and the search work together.
 - Table: name, email, organization, job title, status.
-- Page: details with Edit, a link to the organization, a table of the deals where this contact is the main contact, and the timeline with a Log activity button.
+- Page: details, who added it, and Edit, a link to the organization, a table of the deals where this contact is the main contact, and the timeline with a Log activity button.
