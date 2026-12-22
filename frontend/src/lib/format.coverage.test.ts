@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addDaysIso, formatDateTime, formatShortDate, monthName, shortMoney, toIsoDay, todayIso } from './format';
+import { addDaysIso, formatDateTime, formatShortDate, monthName, shortMoney, toIsoDay } from './format';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -40,16 +40,6 @@ describe('dates and times', () => {
 
   it('formats a date as YYYY-MM-DD', () => {
     expect(toIsoDay(new Date(2026, 0, 5, 18, 45))).toBe('2026-01-05');
-  });
-
-  it('gives today from the clock when no date is passed', () => {
-    vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date(2026, 11, 16, 23, 30));
-    expect(todayIso()).toBe('2026-12-16');
-  });
-
-  it('gives the day of the date it is passed', () => {
-    expect(todayIso(new Date(2027, 0, 1, 8, 0))).toBe('2027-01-01');
   });
 
   it('rolls a day over a month and a year end', () => {

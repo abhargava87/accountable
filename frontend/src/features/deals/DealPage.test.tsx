@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vite
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { keys } from '../../api/queries';
 import type { DealDetail } from '../../api/types';
-import { ACME, MAYA, ORDER, STAGES, entry } from '../../test/fixtures';
+import { ACME, MAYA, ME, ORDER, STAGES, entry } from '../../test/fixtures';
 import { DealPage } from './DealPage';
 
 const NOW = new Date('2026-12-16T09:00:00');
@@ -64,7 +64,8 @@ function sentRequest(fetch: Mock, method: string) {
 // The page is reached at /deals/7, as the router would open it.
 function renderDealPage(seed: [QueryKey, unknown][] = SEED) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  for (const [key, data] of seed) client.setQueryData(key, data);
+  // The team's time is loaded before any page, as the sign-in gate does.
+  for (const [key, data] of [[keys.me, ME] as [QueryKey, unknown], ...seed]) client.setQueryData(key, data);
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={['/deals/7']}>
@@ -119,15 +120,16 @@ describe('DealPage', () => {
     expect(detail('Main contact')).toHaveTextContent('No contact');
   });
 
+  // Lateness is judged against the team's day, so the team's day here is past the close date (30 December).
+  const TEAM_IN_JANUARY = { ...ME, today: '2027-01-05', now: '2027-01-05T09:00' };
+
   it('marks an open deal past its close date with a Late pill', () => {
-    vi.setSystemTime(new Date('2027-01-05T09:00:00'));
-    renderDealPage();
+    renderDealPage([[keys.me, TEAM_IN_JANUARY], ...SEED]);
     expect(within(detail('Close date')).getByText('Late')).toBeInTheDocument();
   });
 
   it('does not mark a won deal late, even when its close date has passed', () => {
-    vi.setSystemTime(new Date('2027-01-05T09:00:00'));
-    renderDealPage([[keys.deal(7), { ...RENEWAL, stage: 'won' }], ...SEED.slice(1)]);
+    renderDealPage([[keys.me, TEAM_IN_JANUARY], [keys.deal(7), { ...RENEWAL, stage: 'won' }], ...SEED.slice(1)]);
     expect(within(detail('Close date')).queryByText('Late')).not.toBeInTheDocument();
   });
 
@@ -191,5 +193,12 @@ describe('DealPage', () => {
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await vi.waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(sentRequest(fetch, 'PATCH')).toMatchObject({ url: '/api/deals/7', body: { name: 'Renewal, expanded' } });
+  });
+});
+
+describe('DealPage, who added the deal', () => {
+  it('shows Added by with the name in the details', async () => {
+    renderDealPage([[keys.deal(7), { ...RENEWAL, added_by: 'Jane Smith' }], ...SEED.slice(1)]);
+    expect(await screen.findByText('Added by Jane Smith')).toBeInTheDocument();
   });
 });

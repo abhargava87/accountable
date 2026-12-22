@@ -6,6 +6,7 @@ import { entry } from '../../test/fixtures';
 import { renderWithData } from '../../test/renderWithData';
 import { ActivityDialog } from './ActivityDialog';
 
+// The browser's clock. It is an hour behind the team's time (10:30, from the signed-in person's /me), which the dialog uses.
 const NOW = new Date('2026-12-16T09:30:00');
 
 const SAVED = entry({ id: 40, description: 'Sent the quote' });
@@ -59,11 +60,11 @@ describe('ActivityDialog', () => {
   });
 
   describe('logging a new activity', () => {
-    it('opens as Log activity, with a note and the current time', () => {
+    it("opens as Log activity, with a note and the team's current time, not the browser's", () => {
       renderLogDialog();
       expect(screen.getByRole('dialog', { name: 'Log activity' })).toBeInTheDocument();
       expect(screen.getByRole('combobox', { name: 'Type' })).toHaveTextContent('Note');
-      expect(screen.getByLabelText('When')).toHaveValue('2026-12-16T09:30');
+      expect(screen.getByLabelText('When')).toHaveValue('2026-12-16T10:30');
     });
 
     it('offers no Done tick until an activity is being edited', () => {

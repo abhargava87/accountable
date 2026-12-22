@@ -6,9 +6,12 @@
     <title>Accountable</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
-      // Dark mode is set before the first paint, so a reload in dark mode doesn't flash light. The key matches theme.ts.
+      // Dark mode is set before the first paint, so a reload in dark mode doesn't flash light. The key and the
+      // System rule match theme.ts.
       try {
-        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        var choice = localStorage.getItem('accountable-theme');
+        var dark = choice === 'dark' || (choice === 'system' && matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.dataset.theme = 'dark';
       } catch {
         // Storage is blocked: the page stays light, as theme.ts does.
       }

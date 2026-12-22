@@ -17,6 +17,7 @@ function deal(overrides: Partial<Deal> & Pick<Deal, 'id' | 'name' | 'stage'>): D
     organization: ACME,
     main_contact: null,
     activity_count: 0,
+    added_by: null,
     ...overrides,
   };
 }

@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { setBackendDown } from '../../api/backendStatus';
 import type { Contact, OrganizationDetail } from '../../api/types';
-import { ORDER, STAGES } from '../../test/fixtures';
+import { ME, ORDER, STAGES } from '../../test/fixtures';
 import { renderAt } from '../../test/renderAt';
 
 type FetchMock = Mock<(url: string, init?: RequestInit) => Promise<Response>>;
@@ -38,6 +38,7 @@ function sentRequests(fetch: FetchMock, method: string) {
 
 const MAYA: Contact = {
   id: 1,
+  added_by: null,
   name: 'Maya Chen',
   email: 'maya@acme.example',
   phone: null,
@@ -50,6 +51,7 @@ const MAYA: Contact = {
 
 const DETAIL: OrganizationDetail = {
   id: 1,
+  added_by: null,
   name: 'Acme Corp',
   website: 'acme.example',
   industry: 'Software',
@@ -62,7 +64,12 @@ const DETAIL: OrganizationDetail = {
 
 // Opens the organization page at /organizations/1, with the stubbed server answering the page's requests.
 function renderOrganization(reply: Reply = ok(DETAIL), extra: Record<string, Reply> = {}) {
-  const replies: Record<string, Reply> = { 'GET /stages': ok(STAGES), 'GET /organizations/1': reply, ...extra };
+  const replies: Record<string, Reply> = {
+    'GET /stages': ok(STAGES),
+    'GET /me': ok(ME),
+    'GET /organizations/1': reply,
+    ...extra,
+  };
   const fetch = stubApi(replies);
   renderAt('/organizations/1');
   return { fetch, replies };
@@ -175,5 +182,12 @@ describe('OrganizationPage errors', () => {
   it('shows the server message when the organization cannot be loaded for another reason', async () => {
     renderOrganization(refused(500, 'The database is locked.'));
     expect(await screen.findByText('The database is locked.')).toBeInTheDocument();
+  });
+});
+
+describe('OrganizationPage, who added the organization', () => {
+  it('shows Added by with the name in the details', async () => {
+    renderOrganization(ok({ ...DETAIL, added_by: 'Jane Smith' }));
+    expect(await screen.findByText('Added by Jane Smith')).toBeInTheDocument();
   });
 });

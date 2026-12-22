@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { ApiError } from '../../api/client';
-import { useDeal } from '../../api/queries';
+import { useDeal, useTeamTime } from '../../api/queries';
 import { ActivitySection } from '../activities/ActivitySection';
 import { MissingLink } from '../../components/MissingLink';
 import { NotSet } from '../../components/NotSet';
@@ -12,14 +12,14 @@ import { Pill } from '../../components/Pill';
 import { StagePill } from '../../components/StagePill';
 import { isLate } from '../../lib/deals';
 import { errorText } from '../../lib/forms';
-import { formatDate, money, percent, todayIso } from '../../lib/format';
+import { formatDate, money, percent } from '../../lib/format';
 import { DealForm } from './DealForm';
 
 export function DealPage() {
   const { id = '' } = useParams();
   const { data, error } = useDeal(Number(id));
   const [editing, setEditing] = useState(false);
-  const today = todayIso();
+  const { today } = useTeamTime();
 
   if (error) {
     const message = error instanceof ApiError && error.status === 404 ? 'Deal not found.' : errorText(error);
@@ -88,6 +88,7 @@ export function DealPage() {
                 ) : null}
               </dd>
             </dl>
+            {data.added_by ? <p className="muted">Added by {data.added_by}</p> : null}
           </section>
         </div>
         <div className="record-column">

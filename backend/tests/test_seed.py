@@ -123,6 +123,8 @@ def test_the_reset_works_while_a_connection_is_held_open(engine):
     reset(engine, now=NOW)
     with engine.connect() as held:
         assert held.execute(select(func.count(deals.c.id))).scalar_one() == 25
+        # The read is finished, as the app finishes each request, so the connection holds no lock on SQLite.
+        held.commit()
         reset(engine, now=NOW)
         assert _counts(held) == {"organizations": 8, "contacts": 20, "deals": 25}
 

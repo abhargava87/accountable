@@ -1,12 +1,12 @@
 // A record's timeline, newest first (spec 2.4). Stage change entries are read only.
 import { ArrowRight, Mail, NotebookPen, Pencil, Phone, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { useUpdateActivity } from '../../api/queries';
+import { useTeamTime, useUpdateActivity } from '../../api/queries';
 import type { ActivityKind, TimelineEntry } from '../../api/types';
 import { Checkbox } from '../../components/Checkbox';
 import { Pill } from '../../components/Pill';
 import { errorText } from '../../lib/forms';
-import { formatDate, formatDateTime, todayIso } from '../../lib/format';
+import { formatDate, formatDateTime } from '../../lib/format';
 import { followUpState, type FollowUpState } from './followUps';
 
 const ICONS: Record<ActivityKind, typeof NotebookPen> = {
@@ -37,17 +37,11 @@ interface TimelineProps {
   emptyMessage: string;
   onEdit: (entry: TimelineEntry) => void;
   onDelete: (entry: TimelineEntry) => void;
-  today?: string;
 }
 
-export function Timeline({
-  entries,
-  showDealNames = false,
-  emptyMessage,
-  onEdit,
-  onDelete,
-  today = todayIso(),
-}: TimelineProps) {
+export function Timeline({ entries, showDealNames = false, emptyMessage, onEdit, onDelete }: TimelineProps) {
+  // Follow-ups are judged against the team's today (spec 2.4).
+  const { today } = useTeamTime();
   if (entries.length === 0) return <p className="empty-timeline">{emptyMessage}</p>;
   return (
     <ol className="timeline">
@@ -98,6 +92,12 @@ function TimelineRow({
               <Link className="record-link" to={`/deals/${entry.deal_id}`}>
                 {entry.deal_name}
               </Link>
+            </>
+          ) : null}
+          {entry.added_by ? (
+            <>
+              {' · '}
+              <span>Added by {entry.added_by}</span>
             </>
           ) : null}
         </div>

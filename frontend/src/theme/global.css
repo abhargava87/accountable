@@ -130,24 +130,12 @@ button:disabled {
   font-weight: 600;
 }
 
-/* The theme toggle sits at the foot of the rail, styled like a rail link (spec 2.4). */
-.theme-toggle {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  margin: auto -6px 0;
-  padding: 10px 2px;
-  border: 0;
-  border-radius: 14px;
-  background: none;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--color-muted);
+.workspace {
+  min-width: 0;
 }
 
 .content {
-  padding: 28px 36px 48px;
+  padding: 0 36px 48px;
   min-width: 0;
 }
 
@@ -198,6 +186,37 @@ button:disabled {
 .backend-down p {
   color: var(--color-muted);
   margin-top: 8px;
+}
+
+/* Sign-in screen (visual-design 3.6): no rail or top bar, one panel centred on the page */
+.signin {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.signin-panel {
+  width: 100%;
+  max-width: 400px;
+  background: var(--color-panel);
+  border-radius: var(--radius-panel);
+  padding: 32px;
+  box-shadow: var(--shadow-panel);
+}
+
+.signin-panel .mark {
+  margin-bottom: 20px;
+}
+
+.signin-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.signin-submit {
+  width: 100%;
 }
 
 /* Buttons */
@@ -401,6 +420,147 @@ button:disabled {
   color: var(--color-ink);
   padding: 10px 0;
   min-width: 0;
+}
+
+/* Top bar and search results (visual-design 3.6, search 2.10). The bar sits on the page background, with no line. */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 28px 36px 0;
+  margin-bottom: 22px;
+}
+
+.global-search {
+  position: relative;
+  width: min(360px, 100%);
+}
+
+/* The results open in a white panel under the box, black in dark mode, with a shadow. */
+.search-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 20;
+  max-height: min(480px, 70vh);
+  overflow-y: auto;
+  background: var(--color-panel);
+  border-radius: var(--radius-input);
+  box-shadow: var(--shadow-panel);
+  padding: 8px 0;
+}
+
+.search-heading {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+  margin: 8px 16px 2px;
+}
+
+.search-results ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-results a {
+  display: block;
+  padding: 8px 16px;
+  color: var(--color-ink);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.search-results a:hover {
+  background: var(--color-tint);
+}
+
+/* The panel scrolls, so the ring sits inside the link rather than outside the panel */
+.search-results a:focus-visible {
+  outline-offset: -3px;
+}
+
+.search-none {
+  margin: 8px 16px;
+  color: var(--color-muted);
+}
+
+.topbar-end {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The user menu (spec 2.9, visual-design 3.6): a round Sea Green button with the initials in Midnight, and a white panel */
+.user-menu {
+  position: relative;
+}
+
+.user-menu-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-sea);
+  color: var(--color-midnight);
+  font: 600 14px var(--font-sans);
+  cursor: pointer;
+}
+
+.user-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-panel);
+  border-radius: 14px;
+  box-shadow: var(--shadow-panel);
+}
+
+.user-menu-name {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-menu-theme {
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  padding: 8px 10px;
+  font: 500 14px var(--font-sans);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+
+.user-menu-theme:hover {
+  background: var(--color-tint);
+}
+
+/* The current choice is marked with a Sea Green block */
+.user-menu-theme[aria-pressed='true'] {
+  background: var(--color-sea);
+  color: var(--color-midnight);
+}
+
+.user-menu-signout {
+  align-self: flex-start;
+  padding: 4px 0;
+  cursor: pointer;
 }
 
 ::placeholder {

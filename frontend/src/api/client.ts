@@ -1,5 +1,6 @@
 // The one place the browser talks to the backend. Errors come back as ApiError (a rule refused the save)
-// or BackendUnreachableError (nothing is answering on /api).
+// or BackendUnreachableError (nothing is answering on /api). Every request carries the person's sign-in token (spec 3.4).
+import { currentAccessToken, endSession } from '../features/sign-in/session';
 
 export class ApiError extends Error {
   readonly status: number;
@@ -40,10 +41,14 @@ async function parseBody(response: Response): Promise<unknown> {
 }
 
 async function send(method: Method, path: string, body: unknown): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  const token = await currentAccessToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
   try {
     return await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -53,6 +58,10 @@ async function send(method: Method, path: string, body: unknown): Promise<Respon
 
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
   const response = await send(method, path, body);
+  if (response.status === 401) {
+    // The backend refused the token: the sign-in has ended, so the gate shows the sign-in screen (spec 2.9).
+    endSession();
+  }
   if (response.status === 204) return undefined as T;
   const data = await parseBody(response);
   if (response.ok) return data as T;

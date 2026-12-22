@@ -8,8 +8,11 @@ from __future__ import annotations
 
 from datetime import date, datetime, time, timedelta
 
-from sqlalchemy import Connection, Engine, delete, insert
+import sys
 
+from sqlalchemy import Connection, Engine, delete, func, insert, select
+
+from backend import clock
 from backend.db import get_engine
 from backend.rules import STAGE_CHANGE, stage_change_text, usual_probability
 from backend.tables import activities, contacts, deals, metadata, organizations
@@ -336,9 +339,9 @@ def fill(conn: Connection, today: date, now: datetime) -> dict:
 
 
 def reset(engine: Engine | None = None, now: datetime | None = None) -> dict:
-    """Empty every table and fill it with the sample data, in one transaction."""
+    """Empty every table and fill it with the sample data, in one transaction. "Now" is the team's time (spec 2.6)."""
     engine = engine or get_engine()
-    now = now or datetime.now()
+    now = now or clock.now()
     metadata.create_all(engine)
     with engine.begin() as conn:
         for table in (activities, deals, contacts, organizations):
@@ -346,8 +349,23 @@ def reset(engine: Engine | None = None, now: datetime | None = None) -> dict:
         return fill(conn, now.date(), now)
 
 
+SAMPLE_TABLES = (organizations, contacts, deals, activities)
+
+
+def is_empty(engine: Engine) -> bool:
+    """True when none of the record tables has a row. Startup checks this before it loads the sample data."""
+    with engine.connect() as conn:
+        return all(conn.execute(select(func.count()).select_from(table)).scalar_one() == 0 for table in SAMPLE_TABLES)
+
+
 def main() -> None:
-    counts = reset()
+    engine = get_engine()
+    if engine.dialect.name != "sqlite":
+        # The sample data replaces every record. It only goes into the SQLite file the tests use, never into the
+        # team's Postgres database (spec 2.6).
+        print("npm run seed didn't run: DATABASE_URL points at Postgres, so the team's data is left as it is.")
+        sys.exit(1)
+    counts = reset(engine)
     print("Sample data loaded: " + ", ".join(f"{count} {name}" for name, count in counts.items()) + ".")
 
 

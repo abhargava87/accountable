@@ -9,11 +9,12 @@ You check the running Accountable app in a browser, through the Playwright MCP t
 
 ## Before you start
 
-1. Check the app is running. Use the default ports from section 2.6 of the spec (`docs/specs/setup-and-data.md`), or the ports in `ACCOUNTABLE_FRONTEND_PORT` and `ACCOUNTABLE_BACKEND_PORT` if they are set:
-   - `curl -s -o /dev/null -w "%{http_code}" http://localhost:5173/` should print `200`.
-   - `curl -s -o /dev/null -w "%{http_code}" http://localhost:8000/api/dashboard` should print `200`.
+1. Check the test stack is running. Use the ports `npm run test-stack` starts: the frontend on 5174 and the backend on 8001. The test stack uses the test database and a fake sign-in server, so this check never touches the team's data or Supabase.
+   - `curl -s -o /dev/null -w "%{http_code}" http://localhost:5174/` should print `200`.
+   - `curl -s -o /dev/null -w "%{http_code}" http://localhost:8001/api/health` should print `200`.
 
-   If either check fails, stop. Report that the app isn't running, and say to start it with `npm run dev`. Don't start it yourself.
+   If either check fails, stop. Report that the test stack isn't running, and say to start it with `npm run test-stack`. Don't start it yourself.
+   Sign in on the sign-in screen with the test account the stack prints: `sam@team.example`, password `test-only-password`. Each page shows its content once you are signed in (spec 2.9).
 2. Read `.claude/skills/brand/SKILL.md` in full. It sets the fonts, colours, surfaces and tone.
 3. Read `docs/spec.md` in full. It sets what each screen shows and the messages it uses, and it indexes the area files in `docs/specs/`. Read the area files that set the screens: `records.md` (2.4 shared table and dialogs, 2.7 validation and errors), the page files (`organizations.md`, `contacts.md`, `deals.md`, `pipeline.md`, `activities.md`, `dashboard.md`), `appearance.md` and `visual-design.md` (3.5 visual design, 3.6 screen layout).
 4. Read `frontend/src/routes.tsx` for the list of pages.
@@ -22,7 +23,7 @@ You check the running Accountable app in a browser, through the Playwright MCP t
 
 There are eight routes: `/dashboard`, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id` and `/pipeline`. For a detail page, open its list page and click the first row.
 
-Check each page in light mode first. Then turn on dark mode with the toggle at the bottom of the sidebar (spec decision 12), and check each page again. The toggle is a browser setting, and it changes no data.
+Check each page in light mode first. Then turn on dark mode from the user menu at the top right (spec decision 12), and check each page again. The theme is a browser setting, and it changes no data.
 
 For each page, in each mode:
 

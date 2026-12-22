@@ -18,7 +18,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
-# Playwright
+# Playwright. e2e/.auth/ holds the test account's saved session, written by the end-to-end global setup.
+e2e/.auth/
 test-results/
 playwright-report/
 playwright/.cache/

@@ -1,16 +1,9 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
-import { apiGet, money, plural, shortMoney, type DashboardApi, type DealApi } from './figures';
+import { apiGet, dateLabel, money, plural, shortMoney, type DashboardApi, type DealApi } from './figures';
 
 // All six columns on screen, so a drop can reach Won without scrolling the board.
 test.use({ viewport: { width: 1800, height: 1000 } });
-
-// A date the way the app shows it, e.g. "Dec 17, 2026", offset from today.
-function dateLabel(offsetDays: number): string {
-  const date = new Date();
-  date.setDate(date.getDate() + offsetDays);
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-}
 
 function column(page: Page, stage: string): Locator {
   return page.getByRole('region', { name: stage, exact: true });
@@ -33,7 +26,14 @@ async function dragToColumn(page: Page, card: Locator, stage: string) {
   await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
   await page.mouse.down();
   await page.mouse.move(from.x + from.width / 2 + 12, from.y + from.height / 2 + 12, { steps: 4 });
-  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 20 });
+  // Once the page has scrolled to the card, the column can be partly off the screen, and its middle may be too. The drop
+  // lands on the part of the column that is on the screen, as a person would drop it.
+  const screen = page.viewportSize();
+  if (!screen) throw new Error('The page has no viewport.');
+  const top = Math.max(to.y, 0) + 10;
+  const bottom = Math.min(to.y + to.height, screen.height) - 10;
+  if (bottom <= top) throw new Error(`The ${stage} column is off the screen.`);
+  await page.mouse.move(to.x + to.width / 2, (top + bottom) / 2, { steps: 20 });
   await page.mouse.up();
   await Promise.all([saved, refreshed]);
 }

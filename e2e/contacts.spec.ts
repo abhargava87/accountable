@@ -20,10 +20,10 @@ test('the status filter and the search work together', async ({ page }) => {
   await page.getByRole('button', { name: /Customer/ }).click();
   await expect(page.getByRole('row', { name: /Tom Okafor/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Priya Nair/ })).toHaveCount(0);
-  await page.getByRole('searchbox').fill('summit');
+  await page.getByRole('main').getByRole('searchbox').fill('summit');
   await expect(page.getByRole('row', { name: /Maya Singh/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Tom Okafor/ })).toHaveCount(0);
-  await page.getByRole('searchbox').fill('summit');
+  await page.getByRole('main').getByRole('searchbox').fill('summit');
   await page.getByRole('button', { name: /Lead/ }).click();
   await expect(page.getByRole('row', { name: /Priya Nair/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Maya Singh/ })).toHaveCount(0);
@@ -35,7 +35,7 @@ test('a heading sorts, and the search matches the organization name', async ({ p
   await name.getByRole('button').click();
   await expect(name).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.locator('tbody tr').first()).toContainText('Amara Johnson');
-  await page.getByRole('searchbox').fill('bluebird');
+  await page.getByRole('main').getByRole('searchbox').fill('bluebird');
   await expect(page.getByRole('row', { name: /Lena Fischer/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Jane Smith/ })).toHaveCount(0);
 });

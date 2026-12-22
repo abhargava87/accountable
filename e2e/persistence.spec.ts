@@ -1,6 +1,8 @@
-// Criterion 2: data persists across a restart, and the reset brings the sample data back.
+// Criterion 2: data persists across a restart, and the reset brings the sample data back. The second backend reads the
+// same test database and the same fake sign-in server, so the browser stays signed in across a restart (spec 2.8).
 import { spawn, type ChildProcess } from 'node:child_process';
 import path from 'node:path';
+import { authorization, TEST_BACKEND_ENV } from './account';
 import { expect, resetSampleData, test } from './fixtures';
 
 const repo = path.resolve(__dirname, '..');
@@ -13,7 +15,7 @@ async function startBackend(): Promise<ChildProcess> {
   const uvicorn = path.join(repo, '.venv', process.platform === 'win32' ? 'Scripts/uvicorn.exe' : 'bin/uvicorn');
   const child = spawn(uvicorn, ['backend.main:app', '--port', String(port)], {
     cwd: repo,
-    env: { ...process.env, ACCOUNTABLE_DB_PATH: 'data/test.db' },
+    env: { ...process.env, ...TEST_BACKEND_ENV },
     stdio: 'ignore',
   });
   for (let attempt = 0; attempt < 100; attempt++) {
@@ -51,7 +53,7 @@ test('a change survives a restart of the backend', async () => {
   try {
     const response = await fetch(`${base}/api/contacts`, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authorization() },
       body: JSON.stringify({ name: 'Restart Check' }),
     });
     expect(response.ok).toBe(true);
@@ -61,7 +63,9 @@ test('a change survives a restart of the backend', async () => {
 
   const second = await startBackend();
   try {
-    const contacts = (await (await fetch(`${base}/api/contacts`)).json()) as { name: string }[];
+    const contacts = (await (await fetch(`${base}/api/contacts`, { headers: authorization() })).json()) as {
+      name: string;
+    }[];
     expect(contacts.map((contact) => contact.name)).toContain('Restart Check');
   } finally {
     await stopBackend(second);
@@ -69,7 +73,7 @@ test('a change survives a restart of the backend', async () => {
 });
 
 test('running the reset brings the sample data back', async ({ page }) => {
-  const added = await page.request.post('/api/contacts', { data: { name: 'Reset Check' } });
+  const added = await page.request.post('/api/contacts', { data: { name: 'Reset Check' }, headers: authorization() });
   expect(added.ok()).toBe(true);
   await page.goto('/contacts');
   await expect(page.getByRole('row', { name: /Reset Check/ })).toBeVisible();

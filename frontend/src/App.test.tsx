@@ -1,20 +1,26 @@
 import { screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setBackendDown } from './api/backendStatus';
+import { setSession } from './features/sign-in/session';
 import { renderAt } from './test/renderAt';
-import { DASHBOARD, STAGES } from './test/fixtures';
+import { DASHBOARD, ME, STAGES } from './test/fixtures';
+
+function json(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+}
+
+// The person's name and the team's day come from /me; the dashboard asks for its own figures; the rest get the stages.
+function answer(url: string): Response {
+  if (url.endsWith('/me')) return json(ME);
+  if (url.endsWith('/dashboard')) return json(DASHBOARD);
+  return json(STAGES);
+}
 
 beforeEach(() => {
   setBackendDown(false);
   vi.stubGlobal(
     'fetch',
-    vi.fn((url: string) => {
-      // The dashboard asks for its own figures; everything else gets the stages.
-      const body = url.endsWith('/dashboard') ? DASHBOARD : STAGES;
-      return Promise.resolve(
-        new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } }),
-      );
-    }),
+    vi.fn((url: string) => Promise.resolve(answer(url))),
   );
 });
 
@@ -40,4 +46,29 @@ it('shows the backend-down page when nothing answers on /api', async () => {
   expect(await screen.findByText("Accountable isn't running", undefined, { timeout: 3000 })).toBeInTheDocument();
   expect(screen.getByText('Start it with npm run dev, then reload this page.')).toBeInTheDocument();
   await waitFor(() => expect(screen.queryByRole('heading', { name: 'Organizations' })).not.toBeInTheDocument());
+});
+
+describe('signing in', () => {
+  it.each(['/dashboard', '/organizations', '/contacts', '/deals', '/pipeline'])(
+    'shows the sign-in screen in place of %s while signed out',
+    async (path) => {
+      setSession(null);
+      renderAt(path);
+      expect(await screen.findByRole('heading', { name: 'Sign in to Accountable' })).toBeInTheDocument();
+      expect(screen.queryByRole('navigation')).not.toBeInTheDocument();
+    },
+  );
+
+  it('goes back to the sign-in screen when the backend refuses the sign-in mid-session', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((url: string) =>
+        Promise.resolve(
+          url.endsWith('/organizations') ? json({ detail: 'Sign in to use Accountable.' }, 401) : answer(url),
+        ),
+      ),
+    );
+    renderAt('/organizations');
+    expect(await screen.findByRole('heading', { name: 'Sign in to Accountable' })).toBeInTheDocument();
+  });
 });

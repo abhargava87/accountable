@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { setBackendDown } from '../../api/backendStatus';
 import type { ContactDetail, Organization } from '../../api/types';
-import { ORDER, STAGES, entry } from '../../test/fixtures';
+import { ME, ORDER, STAGES, entry } from '../../test/fixtures';
 import { renderAt } from '../../test/renderAt';
 
 type FetchMock = Mock<(url: string, init?: RequestInit) => Promise<Response>>;
@@ -38,6 +38,7 @@ function sentRequests(fetch: FetchMock, method: string) {
 
 const ACME: Organization = {
   id: 1,
+  added_by: null,
   name: 'Acme Corp',
   website: null,
   industry: null,
@@ -48,6 +49,7 @@ const ACME: Organization = {
 
 const MAYA: ContactDetail = {
   id: 1,
+  added_by: null,
   name: 'Maya Chen',
   email: 'maya@acme.example',
   phone: '555-0101',
@@ -64,6 +66,7 @@ const MAYA: ContactDetail = {
 function renderContact(reply: Reply = ok(MAYA), extra: Record<string, Reply> = {}) {
   const replies: Record<string, Reply> = {
     'GET /stages': ok(STAGES),
+    'GET /me': ok(ME),
     'GET /organizations': ok([ACME]),
     'GET /contacts/1': reply,
     ...extra,
@@ -169,5 +172,12 @@ describe('ContactPage errors', () => {
   it('shows the server message when the contact cannot be loaded for another reason', async () => {
     renderContact(refused(500, 'The database is locked.'));
     expect(await screen.findByText('The database is locked.')).toBeInTheDocument();
+  });
+});
+
+describe('ContactPage, who added the contact', () => {
+  it('shows Added by with the name in the details', async () => {
+    renderContact(ok({ ...MAYA, added_by: 'Jane Smith' }));
+    expect(await screen.findByText('Added by Jane Smith')).toBeInTheDocument();
   });
 });

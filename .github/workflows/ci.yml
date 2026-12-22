@@ -12,6 +12,19 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A Postgres for the backend's Postgres tests (test_postgres.py). They drop and rebuild the accountable schema on it.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - name: Check out the repo
         uses: actions/checkout@v7
@@ -49,4 +62,6 @@ jobs:
         run: npm ci
 
       - name: Run npm run check:quick
+        env:
+          ACCOUNTABLE_TEST_POSTGRES_URL: postgresql+psycopg://postgres:postgres@localhost:5432/postgres
         run: npm run check:quick

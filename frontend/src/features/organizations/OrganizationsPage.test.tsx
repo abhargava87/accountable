@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { setBackendDown } from '../../api/backendStatus';
 import { keys } from '../../api/queries';
 import type { Organization } from '../../api/types';
-import { STAGES } from '../../test/fixtures';
+import { ME, STAGES } from '../../test/fixtures';
 import { renderAt } from '../../test/renderAt';
 import { renderWithData } from '../../test/renderWithData';
 import { OrganizationsPage } from './OrganizationsPage';
@@ -54,6 +54,7 @@ function rowTexts(): string[][] {
 
 const ACME: Organization = {
   id: 1,
+  added_by: null,
   name: 'Acme Corp',
   website: 'acme.example',
   industry: 'Software',
@@ -63,6 +64,7 @@ const ACME: Organization = {
 };
 const NORTHWIND: Organization = {
   id: 2,
+  added_by: null,
   name: 'Northwind',
   website: null,
   industry: null,
@@ -72,6 +74,7 @@ const NORTHWIND: Organization = {
 };
 const GLOBEX: Organization = {
   id: 3,
+  added_by: null,
   name: 'Globex',
   website: null,
   industry: null,
@@ -261,6 +264,7 @@ describe('OrganizationsPage navigation', () => {
     const user = userEvent.setup();
     stubApi({
       'GET /stages': ok(STAGES),
+      'GET /me': ok(ME),
       'GET /organizations': ok(ORGANIZATIONS),
       'GET /organizations/1': ok({ ...ACME, contacts: [], deals: [] }),
     });

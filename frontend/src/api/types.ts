@@ -11,6 +11,27 @@ export interface StageInfo {
   probability: number;
 }
 
+// The signed-in person, and the team's today and now in the team's zone (spec 2.9, 3.3).
+// "now" is "YYYY-MM-DDTHH:MM", the form a datetime-local input uses.
+export interface Me {
+  name: string;
+  today: string;
+  now: string;
+}
+
+// A record that a search found: its id and its own name (spec 2.10).
+export interface SearchHit {
+  id: number;
+  name: string;
+}
+
+// The top bar's search results, grouped as the page lists them (spec 2.10).
+export interface SearchResults {
+  organizations: SearchHit[];
+  contacts: SearchHit[];
+  deals: SearchHit[];
+}
+
 export interface LinkRef {
   id: number;
   name: string;
@@ -24,6 +45,7 @@ export interface Organization {
   notes: string | null;
   contact_count: number;
   deal_count: number;
+  added_by: string | null;
 }
 
 export interface OrganizationDetail extends Organization {
@@ -41,6 +63,7 @@ export interface Contact {
   organization: LinkRef | null;
   deal_count: number;
   activity_count: number;
+  added_by: string | null;
 }
 
 export interface ContactDetail extends Contact {
@@ -59,6 +82,7 @@ export interface Deal {
   organization: LinkRef | null;
   main_contact: LinkRef | null;
   activity_count: number;
+  added_by: string | null;
 }
 
 export interface DealDetail extends Deal {
@@ -75,6 +99,7 @@ export interface TimelineEntry {
   contact_id: number | null;
   deal_id: number | null;
   deal_name: string | null;
+  added_by: string | null;
 }
 
 export interface Activity {
@@ -86,6 +111,7 @@ export interface Activity {
   done: boolean;
   contact_id: number | null;
   deal_id: number | null;
+  added_by: string | null;
 }
 
 export interface RecordEntry {

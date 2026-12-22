@@ -46,6 +46,7 @@ export function OrganizationPage() {
           <dt>Notes</dt>
           <dd className="notes">{data.notes ?? <NotSet />}</dd>
         </dl>
+        {data.added_by ? <p className="muted">Added by {data.added_by}</p> : null}
       </section>
       <section className="panel">
         <div className="panel-head">

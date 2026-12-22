@@ -16,7 +16,7 @@ import { Field } from '../../components/Field';
 import { FormFooter } from '../../components/FormFooter';
 import { Select, type SelectOption } from '../../components/Select';
 import { isOpenStage, REOPEN_DAYS } from '../../lib/deals';
-import { addDaysIso, todayIso } from '../../lib/format';
+import { addDaysIso } from '../../lib/format';
 import { applyServerErrors } from '../../lib/forms';
 import { isBlank, isRealIsoDate, MESSAGES, parseDollars, parsePercent } from '../../lib/validation';
 
@@ -36,10 +36,10 @@ interface DealFormProps {
   deal: Deal | null;
   // The stage a new deal starts in, when it was added from a pipeline column.
   initialStage?: StageKey;
-  today?: string;
+  today: string;
 }
 
-export function DealForm({ onClose, deal, initialStage = 'new', today = todayIso() }: DealFormProps) {
+export function DealForm({ onClose, deal, initialStage = 'new', today }: DealFormProps) {
   const editing = deal !== null;
   const stages = useStages().data;
   const create = useCreateDeal();

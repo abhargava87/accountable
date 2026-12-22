@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { setBackendDown } from '../../api/backendStatus';
 import { keys } from '../../api/queries';
 import type { Contact, ContactDetail, Organization } from '../../api/types';
-import { STAGES } from '../../test/fixtures';
+import { ME, STAGES } from '../../test/fixtures';
 import { renderAt } from '../../test/renderAt';
 import { renderWithData } from '../../test/renderWithData';
 import { ContactsPage } from './ContactsPage';
@@ -54,6 +54,7 @@ function rowTexts(): string[][] {
 
 const MAYA: Contact = {
   id: 1,
+  added_by: null,
   name: 'Maya Chen',
   email: 'maya@acme.example',
   phone: null,
@@ -65,6 +66,7 @@ const MAYA: Contact = {
 };
 const PRIYA: Contact = {
   id: 2,
+  added_by: null,
   name: 'Priya Shah',
   email: 'priya@northwind.example',
   phone: null,
@@ -76,6 +78,7 @@ const PRIYA: Contact = {
 };
 const JON: Contact = {
   id: 3,
+  added_by: null,
   name: 'Jon Ruiz',
   email: null,
   phone: null,
@@ -88,12 +91,31 @@ const JON: Contact = {
 const CONTACTS = [MAYA, PRIYA, JON];
 
 const ORGANIZATIONS: Organization[] = [
-  { id: 1, name: 'Acme Corp', website: null, industry: null, notes: null, contact_count: 1, deal_count: 1 },
-  { id: 2, name: 'Northwind', website: null, industry: null, notes: null, contact_count: 1, deal_count: 0 },
+  {
+    id: 1,
+    added_by: null,
+    name: 'Acme Corp',
+    website: null,
+    industry: null,
+    notes: null,
+    contact_count: 1,
+    deal_count: 1,
+  },
+  {
+    id: 2,
+    added_by: null,
+    name: 'Northwind',
+    website: null,
+    industry: null,
+    notes: null,
+    contact_count: 1,
+    deal_count: 0,
+  },
 ];
 
 const NEW_CONTACT: Contact = {
   id: 4,
+  added_by: null,
   name: 'Ava Patel',
   email: null,
   phone: null,
@@ -290,6 +312,7 @@ describe('ContactsPage navigation', () => {
     const detail: ContactDetail = { ...MAYA, deals: [], timeline: [] };
     stubApi({
       'GET /stages': ok(STAGES),
+      'GET /me': ok(ME),
       'GET /contacts': ok(CONTACTS),
       'GET /organizations': ok(ORGANIZATIONS),
       'GET /contacts/1': ok(detail),

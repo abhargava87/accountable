@@ -1,51 +1,76 @@
-// Light and dark mode (spec 2.4, 3.5): the toggle on every page, the choice kept after a reload, and the dark colors.
+// Light, dark and System mode (spec 2.4, 2.9, 3.5): the choice is in the user menu on every page, and it is kept after a
+// reload. The colors of dark mode are checked on the pages.
 import type { Locator, Page } from '@playwright/test';
+import { ACCOUNT } from './account';
 import { expect, test } from './fixtures';
 
-function rail(page: Page): Locator {
-  return page.getByRole('complementary', { name: 'Main' });
+type Choice = 'Light' | 'Dark' | 'System';
+
+function menuButton(page: Page): Locator {
+  return page.getByRole('button', { name: ACCOUNT.name });
 }
 
-function modeToggle(page: Page): Locator {
-  return rail(page).getByRole('button', { name: /^(Dark|Light)$/ });
+function themeChoice(page: Page, choice: Choice): Locator {
+  return page.getByRole('group', { name: 'Theme' }).getByRole('button', { name: choice });
 }
 
-test('opens in light mode, and the toggle offers dark', async ({ page }) => {
+// Opens the user menu if it is closed. The menu closes when the page is loaded again.
+async function openMenu(page: Page): Promise<void> {
+  if ((await menuButton(page).getAttribute('aria-expanded')) !== 'true') await menuButton(page).click();
+}
+
+async function chooseTheme(page: Page, choice: Choice): Promise<void> {
+  await openMenu(page);
+  await themeChoice(page, choice).click();
+}
+
+test('opens in light mode, and the menu marks Light', async ({ page }) => {
   await page.goto('/dashboard');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
   await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(240, 244, 245)');
-  await expect(modeToggle(page)).toHaveText('Dark');
+  await openMenu(page);
+  await expect(themeChoice(page, 'Light')).toHaveAttribute('aria-pressed', 'true');
+  await expect(themeChoice(page, 'Dark')).toHaveAttribute('aria-pressed', 'false');
 });
 
-test('the toggle sits at the foot of the rail on every page', async ({ page }) => {
+test('the user menu sits at the top right of every page', async ({ page }) => {
   const sections = ['/dashboard', '/organizations', '/contacts', '/deals', '/pipeline'];
+  const width = page.viewportSize()?.width ?? 1280;
   for (const section of sections) {
     await page.goto(section);
-    await expect(modeToggle(page)).toBeVisible();
-    const railBox = await rail(page).boundingBox();
-    const toggleBox = await modeToggle(page).boundingBox();
-    if (!railBox || !toggleBox) throw new Error('The rail or its toggle has no position on the page');
-    expect(toggleBox.y + toggleBox.height).toBeGreaterThan(railBox.y + railBox.height - 40);
+    await expect(menuButton(page)).toBeVisible();
+    const box = await menuButton(page).boundingBox();
+    if (!box) throw new Error('The user menu has no position on the page');
+    expect(box.x).toBeGreaterThan(width / 2);
+    expect(box.y).toBeLessThan(100);
   }
-
-  await page.goto('/organizations');
-  await page.locator('tbody tr.is-clickable', { hasText: 'Acme Corp' }).locator('td').first().click();
-  await expect(page).toHaveURL(/\/organizations\/\d+$/);
-  await expect(modeToggle(page)).toBeVisible();
 });
 
-test('the choice is kept after a reload, and the toggle reads the other mode', async ({ page }) => {
+test('the choice is kept after a reload, and the menu marks it', async ({ page }) => {
   await page.goto('/dashboard');
-  await modeToggle(page).click();
-  await expect(modeToggle(page)).toHaveText('Light');
+  await chooseTheme(page, 'Dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(modeToggle(page)).toHaveText('Light');
+  await openMenu(page);
+  await expect(themeChoice(page, 'Dark')).toHaveAttribute('aria-pressed', 'true');
+});
 
-  await modeToggle(page).click();
-  await expect(modeToggle(page)).toHaveText('Dark');
+test('System follows the device, and changes when the device changes', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/dashboard');
+  await chooseTheme(page, 'System');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(4, 35, 46)');
+
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await openMenu(page);
+  await expect(themeChoice(page, 'System')).toHaveAttribute('aria-pressed', 'true');
 });
 
 // Dark mode (spec 3.5). The choice is kept in the browser, so each test turns it on from the dashboard.
@@ -61,17 +86,15 @@ const DARK = {
 
 async function switchToDark(page: Page) {
   await page.goto('/dashboard');
-  await modeToggle(page).click();
+  await chooseTheme(page, 'Dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 }
 
 test('dark mode gives the page, the rail and the panels their dark colors', async ({ page }) => {
   await switchToDark(page);
-  await expect(modeToggle(page)).toHaveText('Light');
-
   await expect(page.locator('body')).toHaveCSS('background-color', DARK.page);
   await expect(page.locator('body')).toHaveCSS('color', DARK.text);
-  await expect(rail(page)).toHaveCSS('background-color', DARK.panel);
+  await expect(page.getByRole('complementary', { name: 'Main' })).toHaveCSS('background-color', DARK.panel);
   // The Won tile is Sea Green by design, and the hero stays Midnight, so neither is a plain panel.
   await expect(page.locator('.panel:not(.hero):not(.tile-won)').first()).toHaveCSS('background-color', DARK.panel);
 });
@@ -80,7 +103,7 @@ test('dark mode colors every section and a record page', async ({ page }) => {
   await switchToDark(page);
   for (const section of ['/organizations', '/contacts', '/deals', '/pipeline']) {
     await page.goto(section);
-    await expect(modeToggle(page)).toHaveText('Light');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expect(page.locator('body')).toHaveCSS('background-color', DARK.page);
   }
 

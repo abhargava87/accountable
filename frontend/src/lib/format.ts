@@ -55,10 +55,6 @@ export function toIsoDay(date: Date): string {
   return format(date, 'yyyy-MM-dd');
 }
 
-export function todayIso(now: Date = new Date()): string {
-  return toIsoDay(now);
-}
-
 export function addDaysIso(iso: string, days: number): string {
   return toIsoDay(addDays(parseDay(iso), days));
 }

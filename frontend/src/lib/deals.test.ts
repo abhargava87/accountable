@@ -22,6 +22,7 @@ function deal(
     organization: null,
     main_contact: null,
     activity_count: 0,
+    added_by: null,
     ...overrides,
   };
 }

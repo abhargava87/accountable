@@ -15,10 +15,10 @@ test('add an organization, and the dialog asks for a name first', async ({ page 
 
 test('search matches the name, ignoring case, and says when nothing matches', async ({ page }) => {
   await page.goto('/organizations');
-  await page.getByRole('searchbox').fill('ACME');
+  await page.getByRole('main').getByRole('searchbox').fill('ACME');
   await expect(page.getByRole('row', { name: /Acme Corp/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Northwind/ })).toHaveCount(0);
-  await page.getByRole('searchbox').fill('zzz');
+  await page.getByRole('main').getByRole('searchbox').fill('zzz');
   await expect(page.getByText('No organizations match "zzz".')).toBeVisible();
 });
 

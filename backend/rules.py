@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 
 from sqlalchemy import Connection, delete, func, insert, or_, select, update
 
-from backend.tables import activities, contacts, deals, organizations
+from backend.tables import activities, contacts, deals, organizations, people
 
 # --- Stages (2.2) -----------------------------------------------------------------------
 
@@ -155,8 +155,8 @@ def place_deal(conn: Connection, deal_id: int, stage: str, index: int | None) ->
 # --- Activities and timelines (2.4) -------------------------------------------------------
 
 
-def _stage_change_entry(conn: Connection, deal_id: int, old: str, new: str, now: datetime) -> None:
-    """R6: each change of stage adds an entry to the deal's timeline."""
+def _stage_change_entry(conn: Connection, deal_id: int, old: str, new: str, now: datetime, by: str | None) -> None:
+    """R6: each change of stage adds an entry to the deal's timeline. The entry is added by the person who moved it."""
     conn.execute(
         insert(activities).values(
             kind=STAGE_CHANGE,
@@ -166,24 +166,31 @@ def _stage_change_entry(conn: Connection, deal_id: int, old: str, new: str, now:
             occurred_at=now,
             follow_up_date=None,
             done=False,
+            created_by=by,
+            updated_by=by,
             created_at=now,
         )
     )
 
 
-def _promote_contact(conn: Connection, contact_id: int | None, new_stage: str, old_stage: str | None) -> None:
+def _promote_contact(
+    conn: Connection, contact_id: int | None, new_stage: str, old_stage: str | None, by: str | None
+) -> None:
     """R5: the deal's main contact becomes a customer when the deal is won."""
     if contact_id is None:
         return
     status = conn.execute(select(contacts.c.status).where(contacts.c.id == contact_id)).scalar_one_or_none()
     if status is not None and becomes_customer(new_stage, old_stage, status):
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer"))
+        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(status="customer", updated_by=by))
 
 
-def move_deal(conn: Connection, deal_id: int, stage: str, position: int | None, now: datetime) -> None:
-    """Drag and drop: change stage and/or place the deal, applying R1 to R6."""
+def move_deal(
+    conn: Connection, deal_id: int, stage: str, position: int | None, now: datetime, *, by: str | None = None
+) -> None:
+    """Drag and drop: change stage and/or place the deal, applying R1 to R6. `by` is the person who moved it."""
     row = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().one()
     if stage == row["stage"]:
+        conn.execute(update(deals).where(deals.c.id == deal_id).values(updated_by=by))
         place_deal(conn, deal_id, stage, position)
         return
     state = next_deal_state(
@@ -192,17 +199,22 @@ def move_deal(conn: Connection, deal_id: int, stage: str, position: int | None, 
     conn.execute(
         update(deals)
         .where(deals.c.id == deal_id)
-        .values(probability=state.probability, close_date=state.close_date, updated_at=now)
+        .values(
+            probability=state.probability,
+            close_date=state.close_date,
+            updated_at=now,
+            updated_by=by,
+        )
     )
     place_deal(conn, deal_id, stage, position)
-    _stage_change_entry(conn, deal_id, row["stage"], stage, now)
-    _promote_contact(conn, row["main_contact_id"], stage, row["stage"])
+    _stage_change_entry(conn, deal_id, row["stage"], stage, now, by)
+    _promote_contact(conn, row["main_contact_id"], stage, row["stage"], by)
 
 
-def create_deal(conn: Connection, values: dict, now: datetime) -> int:
+def create_deal(conn: Connection, values: dict, now: datetime, *, by: str | None = None) -> int:
     """A new deal goes to the bottom of its column. Creating in Won applies R5, and no stage change entry is written.
 
-    An open deal with no close date gets one 30 days out. A closed deal closes today (R3).
+    An open deal with no close date gets one 30 days out. A closed deal closes today (R3). `by` is who added it.
     """
     stage = values["stage"]
     probability = values.get("probability")
@@ -226,16 +238,18 @@ def create_deal(conn: Connection, values: dict, now: datetime) -> int:
             probability=probability,
             close_date=close_date,
             position=position,
+            created_by=by,
+            updated_by=by,
             created_at=now,
             updated_at=now,
         )
         .returning(deals.c.id)
     ).scalar_one()
-    _promote_contact(conn, values["main_contact_id"], stage, None)
+    _promote_contact(conn, values["main_contact_id"], stage, None, by)
     return deal_id
 
 
-def update_deal(conn: Connection, deal_id: int, changes: dict, now: datetime) -> None:
+def update_deal(conn: Connection, deal_id: int, changes: dict, now: datetime, *, by: str | None = None) -> None:
     """Edit a deal. A stage change applies R1 to R6. The fields in `changes` are the only ones written."""
     row = conn.execute(select(deals).where(deals.c.id == deal_id)).mappings().one()
     new_stage = changes.get("stage", row["stage"])
@@ -247,16 +261,16 @@ def update_deal(conn: Connection, deal_id: int, changes: dict, now: datetime) ->
         close_date=changes.get("close_date"),
     )
     values = {k: changes[k] for k in ("name", "organization_id", "main_contact_id", "value") if k in changes}
-    values.update(probability=state.probability, close_date=state.close_date, updated_at=now)
+    values.update(probability=state.probability, close_date=state.close_date, updated_at=now, updated_by=by)
     conn.execute(update(deals).where(deals.c.id == deal_id).values(**values))
     main_contact = changes.get("main_contact_id", row["main_contact_id"])
     if new_stage != row["stage"]:
         place_deal(conn, deal_id, new_stage, None)
-        _stage_change_entry(conn, deal_id, row["stage"], new_stage, now)
-    _promote_contact(conn, main_contact, new_stage, row["stage"])
+        _stage_change_entry(conn, deal_id, row["stage"], new_stage, now, by)
+    _promote_contact(conn, main_contact, new_stage, row["stage"], by)
 
 
-def create_activity(conn: Connection, values: dict, now: datetime) -> int:
+def create_activity(conn: Connection, values: dict, now: datetime, *, by: str | None = None) -> int:
     return conn.execute(
         insert(activities)
         .values(
@@ -267,6 +281,8 @@ def create_activity(conn: Connection, values: dict, now: datetime) -> int:
             occurred_at=values.get("occurred_at") or now,
             follow_up_date=values.get("follow_up_date"),
             done=values.get("done", False),
+            created_by=by,
+            updated_by=by,
             created_at=now,
         )
         .returning(activities.c.id)
@@ -278,8 +294,8 @@ def is_stage_change(conn: Connection, activity_id: int) -> bool:
     return kind == STAGE_CHANGE
 
 
-def update_activity(conn: Connection, activity_id: int, changes: dict) -> None:
-    conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes))
+def update_activity(conn: Connection, activity_id: int, changes: dict, *, by: str | None = None) -> None:
+    conn.execute(update(activities).where(activities.c.id == activity_id).values(**changes, updated_by=by))
 
 
 def delete_activity(conn: Connection, activity_id: int) -> None:
@@ -287,9 +303,14 @@ def delete_activity(conn: Connection, activity_id: int) -> None:
 
 
 def _timeline_rows(conn: Connection, where) -> list[dict]:
+    adder = people.alias("added_by")
     stmt = (
-        select(activities, deals.c.name.label("deal_name"))
-        .select_from(activities.outerjoin(deals, activities.c.deal_id == deals.c.id))
+        select(activities, deals.c.name.label("deal_name"), adder.c.display_name.label("added_by"))
+        .select_from(
+            activities.outerjoin(deals, activities.c.deal_id == deals.c.id).outerjoin(
+                adder, activities.c.created_by == adder.c.id
+            )
+        )
         .where(where)
         .order_by(activities.c.occurred_at.desc(), activities.c.id.desc())
     )

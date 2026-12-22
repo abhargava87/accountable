@@ -4,11 +4,23 @@ import type {
   Dashboard,
   Deal,
   FollowUp,
+  Me,
   Organization,
   RecentEntry,
   StageInfo,
   TimelineEntry,
 } from '../api/types';
+import type { Session } from '../features/sign-in/session';
+
+// The signed-in person and the team's day. Tests render as this person, on 16 December 2026 at 10:30 in the team's zone.
+export const ME: Me = { name: 'Test User', today: '2026-12-16', now: '2026-12-16T10:30' };
+
+// A session that is good for an hour, so the browser sends it without refreshing.
+export const SESSION: Session = {
+  accessToken: 'test-access-token',
+  refreshToken: 'test-refresh-token',
+  expiresAt: Date.now() + 60 * 60_000,
+};
 
 export const STAGES: StageInfo[] = [
   { key: 'new', label: 'New', open: true, probability: 10 },
@@ -27,6 +39,7 @@ export const ACME: Organization = {
   notes: null,
   contact_count: 1,
   deal_count: 1,
+  added_by: null,
 };
 
 export const MAYA: Contact = {
@@ -39,6 +52,7 @@ export const MAYA: Contact = {
   organization: { id: 1, name: 'Acme Corp' },
   deal_count: 1,
   activity_count: 0,
+  added_by: null,
 };
 
 export const ORDER: Deal = {
@@ -52,6 +66,7 @@ export const ORDER: Deal = {
   organization: { id: 1, name: 'Acme Corp' },
   main_contact: { id: 1, name: 'Maya Chen' },
   activity_count: 0,
+  added_by: null,
 };
 
 export function entry(overrides: Partial<TimelineEntry> & { id: number }): TimelineEntry {
@@ -64,6 +79,7 @@ export function entry(overrides: Partial<TimelineEntry> & { id: number }): Timel
     contact_id: 1,
     deal_id: null,
     deal_name: null,
+    added_by: null,
     ...overrides,
   };
 }

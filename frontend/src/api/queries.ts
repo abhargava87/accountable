@@ -10,13 +10,16 @@ import type {
   Dashboard,
   Deal,
   DealDetail,
+  Me,
   Organization,
   OrganizationDetail,
+  SearchResults,
   StageInfo,
   StageKey,
 } from './types';
 
 export const keys = {
+  me: ['me'] as const,
   stages: ['stages'] as const,
   dashboard: ['dashboard'] as const,
   organizations: ['organizations'] as const,
@@ -25,6 +28,7 @@ export const keys = {
   contact: (id: number) => ['contacts', id] as const,
   deals: ['deals'] as const,
   deal: (id: number) => ['deals', id] as const,
+  search: ['search'] as const,
 };
 
 // Form values, as the forms hold them. Blank strings become null on the server.
@@ -64,6 +68,23 @@ export interface ActivityInput {
   done?: boolean;
 }
 
+// The signed-in person and the team's today and now (spec 3.3). It is asked for again every minute, so a page left open
+// keeps the right day, and the sign-in gate waits for it before any page shows.
+export function useMe() {
+  return useQuery({
+    queryKey: keys.me,
+    queryFn: () => api.get<Me>('/me'),
+    refetchInterval: 60_000,
+  });
+}
+
+// The team's today and now, in the team's zone (spec 2.6). Pages take their dates from here, not from the browser's clock.
+export function useTeamTime(): { today: string; now: string } {
+  const { data } = useMe();
+  if (!data) throw new Error('The sign-in gate loads the team time before any page renders.');
+  return { today: data.today, now: data.now };
+}
+
 export function useStages() {
   return useQuery({ queryKey: keys.stages, queryFn: () => api.get<StageInfo[]>('/stages'), staleTime: Infinity });
 }
@@ -99,13 +120,24 @@ export function useDeal(id: number) {
   return useQuery({ queryKey: keys.deal(id), queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
 }
 
+// The top bar's search (spec 2.10). The text is already trimmed, and nothing is asked for until there is some.
+export function useSearch(text: string) {
+  return useQuery({
+    queryKey: [...keys.search, text],
+    queryFn: () => api.get<SearchResults>(`/search?q=${encodeURIComponent(text)}`),
+    enabled: text !== '',
+  });
+}
+
 // Every save can change the figures on other pages, so refresh them all. Cheap for a single-user app.
+// A save also changes the names that search finds, so the search results are refreshed too.
 export function refreshAll(queryClient: QueryClient): Promise<void> {
   return Promise.all([
     queryClient.invalidateQueries({ queryKey: keys.organizations }),
     queryClient.invalidateQueries({ queryKey: keys.contacts }),
     queryClient.invalidateQueries({ queryKey: keys.deals }),
     queryClient.invalidateQueries({ queryKey: keys.dashboard }),
+    queryClient.invalidateQueries({ queryKey: keys.search }),
   ]).then(() => undefined);
 }
 

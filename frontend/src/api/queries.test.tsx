@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ACME, DASHBOARD, MAYA, ORDER, STAGES } from '../test/fixtures';
+import { ACME, DASHBOARD, MAYA, ME, ORDER, STAGES } from '../test/fixtures';
 import { ApiError } from './client';
 import {
   keys,
@@ -20,7 +20,10 @@ import {
   useDeleteContact,
   useDeleteDeal,
   useDeleteOrganization,
+  useMe,
   useMoveDeal,
+  useSearch,
+  useTeamTime,
   useOrganization,
   useOrganizations,
   useStages,
@@ -298,7 +301,7 @@ describe('refreshing after a save', () => {
     await waitFor(() => expect(requestsTo(fetch, '/api/dashboard')).toBe(2));
   });
 
-  it('refreshAll reloads organizations, contacts, deals and the dashboard, and not the stages', async () => {
+  it('refreshAll reloads organizations, contacts, deals, search and the dashboard, and not the stages', async () => {
     const fetch = stubApi(() => json([]));
     const client = makeClient();
     const { result } = renderHook(
@@ -307,17 +310,56 @@ describe('refreshing after a save', () => {
         contacts: useContacts(),
         deals: useDeals(),
         dashboard: useDashboard(),
+        search: useSearch('acme'),
         stages: useStages(),
       }),
       { wrapper: wrapperFor(client) },
     );
     await waitFor(() => expect(result.current.dashboard.isSuccess).toBe(true));
+    await waitFor(() => expect(result.current.search.isSuccess).toBe(true));
 
     await act(() => refreshAll(client));
     await waitFor(() => expect(requestsTo(fetch, '/api/dashboard')).toBe(2));
     expect(requestsTo(fetch, '/api/organizations')).toBe(2);
     expect(requestsTo(fetch, '/api/contacts')).toBe(2);
     expect(requestsTo(fetch, '/api/deals')).toBe(2);
+    expect(requestsTo(fetch, '/api/search?q=acme')).toBe(2);
     expect(requestsTo(fetch, '/api/stages')).toBe(1);
+  });
+
+  it('a search for nothing asks the server for nothing', () => {
+    const fetch = stubApi();
+    const { result } = renderHook(() => useSearch(''), { wrapper: wrapperFor(makeClient()) });
+    expect(result.current.fetchStatus).toBe('idle');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('the team time', () => {
+  it("asks /me for the signed-in person and the team's today and now", async () => {
+    const fetch = vi.fn<(url: string) => Promise<Response>>(
+      async () => new Response(JSON.stringify(ME), { status: 200 }),
+    );
+    vi.stubGlobal('fetch', fetch);
+    const { result } = renderHook(() => useMe(), { wrapper: wrapperFor(makeClient()) });
+    await waitFor(() => expect(result.current.data).toEqual(ME));
+    expect(fetch.mock.calls[0][0]).toBe('/api/me');
+  });
+
+  it('gives the today and now from the loaded /me', () => {
+    const client = makeClient();
+    client.setQueryData(keys.me, ME);
+    const { result } = renderHook(() => useTeamTime(), { wrapper: wrapperFor(client) });
+    expect(result.current).toEqual({ today: '2026-12-16', now: '2026-12-16T10:30' });
+  });
+
+  it('refuses to give a time before /me has loaded', () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(() => new Promise<Response>(() => {})),
+    );
+    expect(() => renderHook(() => useTeamTime(), { wrapper: wrapperFor(makeClient()) })).toThrow(
+      'The sign-in gate loads the team time before any page renders.',
+    );
   });
 });

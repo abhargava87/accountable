@@ -1,5 +1,6 @@
 import type { Locator, Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { authorization } from './account';
 import { apiGet, money as formatMoney, type DashboardApi, type DealApi } from './figures';
 
 // All six columns on screen, so a drop can reach the last one without scrolling the board.
@@ -102,9 +103,15 @@ test('drag within a column to the top, the middle and the bottom, and the order 
 
 test('drop a card into an empty column', async ({ page, request }) => {
   // Empty the Lost column through the API, so there is a real empty column to drop into.
-  const deals = (await (await request.get('/api/deals')).json()) as { id: number; stage: string }[];
+  const deals = (await (await request.get('/api/deals', { headers: authorization() })).json()) as {
+    id: number;
+    stage: string;
+  }[];
   for (const deal of deals.filter((deal) => deal.stage === 'lost')) {
-    await request.post(`/api/deals/${deal.id}/move`, { data: { stage: 'new', position: null } });
+    await request.post(`/api/deals/${deal.id}/move`, {
+      data: { stage: 'new', position: null },
+      headers: authorization(),
+    });
   }
   await page.goto('/pipeline');
   await expect(cards(page, 'Lost')).toHaveCount(0);

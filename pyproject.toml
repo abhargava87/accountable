@@ -5,8 +5,11 @@ description = "Accountable: a sales CRM that runs on your own computer"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.168.1",
+    "httpx>=0.29.0",
+    "psycopg[binary]>=3.3.10",
     "pydantic>=2.14.4",
     "sqlalchemy>=2.1.10",
+    "tzdata>=2026.6",
     "uvicorn>=0.58.0",
 ]
 
@@ -16,7 +19,10 @@ package = false
 [tool.pytest.ini_options]
 pythonpath = ["."]
 testpaths = ["backend/tests"]
-markers = ["api: API tests, which run with the other backend tests"]
+markers = [
+    "api: API tests, which run with the other backend tests",
+    "postgres: runs only when ACCOUNTABLE_TEST_POSTGRES_URL names a throwaway Postgres database",
+]
 
 [tool.ruff]
 line-length = 120
@@ -42,7 +48,6 @@ show_missing = true
 
 [dependency-groups]
 dev = [
-    "httpx>=0.29.0",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",

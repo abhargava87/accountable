@@ -2,14 +2,14 @@
 // The dialog is mounted only while it is open, so every open starts from the entry's current values.
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { useCreateActivity, useUpdateActivity, type ActivityInput } from '../../api/queries';
+import { useCreateActivity, useTeamTime, useUpdateActivity, type ActivityInput } from '../../api/queries';
 import type { ActivityKind, TimelineEntry } from '../../api/types';
 import { Checkbox } from '../../components/Checkbox';
 import { Dialog } from '../../components/Dialog';
 import { Field } from '../../components/Field';
 import { FormFooter } from '../../components/FormFooter';
 import { Select } from '../../components/Select';
-import { nowInputValue, toInputValue } from '../../lib/dates';
+import { toInputValue } from '../../lib/dates';
 import { applyServerErrors } from '../../lib/forms';
 import { isBlank, isRealIsoDate, MESSAGES } from '../../lib/validation';
 
@@ -53,8 +53,9 @@ function isValidDateTime(value: string): boolean {
 
 export function ActivityDialog({ onClose, parent, activity }: ActivityDialogProps) {
   const editing = activity !== null;
-  // The When field holds the minute it was opened at. Left alone, it isn't sent, so the server stamps the exact time.
-  const [defaultWhen] = useState(() => nowInputValue());
+  // The When field holds the team's minute when the dialog opened. Left alone, it isn't sent, so the server stamps the exact time.
+  const { now } = useTeamTime();
+  const [defaultWhen] = useState(now);
   const initialWhen = activity ? toInputValue(activity.occurred_at) : defaultWhen;
   const create = useCreateActivity();
   const update = useUpdateActivity(activity?.id ?? 0);

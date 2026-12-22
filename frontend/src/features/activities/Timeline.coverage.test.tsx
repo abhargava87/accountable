@@ -5,7 +5,6 @@ import { entry } from '../../test/fixtures';
 import { renderWithData } from '../../test/renderWithData';
 import { Timeline } from './Timeline';
 
-const TODAY = '2026-12-16';
 const NOTE = entry({ id: 9, description: 'Called about the renewal' });
 
 function renderTimeline(entries = [NOTE], handlers: { onEdit?: Mock; onDelete?: Mock } = {}) {
@@ -15,7 +14,6 @@ function renderTimeline(entries = [NOTE], handlers: { onEdit?: Mock; onDelete?: 
       emptyMessage="No activity yet."
       onEdit={handlers.onEdit ?? vi.fn()}
       onDelete={handlers.onDelete ?? vi.fn()}
-      today={TODAY}
     />,
   );
 }
@@ -60,17 +58,19 @@ describe('Timeline, the parts the main timeline tests leave out', () => {
     expect(JSON.parse(String(fetch.mock.calls[0][1]?.body))).toEqual({ done: true });
   });
 
-  it('judges follow-ups against today when no day is given', () => {
+  it("judges follow-ups against the team's today, not the browser's", () => {
+    // The browser's clock is in January. The team's day is 16 December, so a follow-up on 20 December is coming up.
     vi.useFakeTimers({ toFake: ['Date'] });
-    vi.setSystemTime(new Date('2026-12-16T09:00:00'));
+    vi.setSystemTime(new Date('2027-01-10T09:00:00'));
     renderWithData(
       <Timeline
-        entries={[entry({ id: 11, follow_up_date: '2026-12-01' })]}
+        entries={[entry({ id: 11, follow_up_date: '2026-12-20' })]}
         emptyMessage="No activity yet."
         onEdit={vi.fn()}
         onDelete={vi.fn()}
       />,
     );
-    expect(screen.getByText('Overdue')).toBeInTheDocument();
+    expect(screen.getByText('Follow-up Dec 20, 2026')).toBeInTheDocument();
+    expect(screen.queryByText('Overdue')).not.toBeInTheDocument();
   });
 });

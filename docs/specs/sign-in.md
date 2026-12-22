@@ -21,8 +21,8 @@ The theme choice in the menu is in [appearance.md](appearance.md). The top bar a
 
 **User menu** (every page)
 - A round button with the person's initials, at the right of the top bar.
-- Clicking it opens a panel with the person's name, then the theme choice (Light, Dark and System, with the current one marked), then Sign out.
-- Signing out returns to the sign-in screen.
+- Clicking it opens a panel with the person's name, then the theme choice (Light, Dark and System, with the current one marked), then Sign out. Choosing a theme keeps the panel open. A press outside the panel, Escape, or a second press on the button closes it.
+- Signing out returns to the sign-in screen. It ends the sign-in in this browser, and clears what the page had loaded, so the next person sees none of it. Supabase is also told to end this sign-in only, so the person's other devices stay signed in.
 
 **Access**
 - Everyone on the team sees and changes every record. There are no roles, so everyone can do everything.

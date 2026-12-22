@@ -1,0 +1,26 @@
+# Render's blueprint for Accountable (spec 2.8): one web service on the free plan. The build installs the Python and
+# Node packages and builds the frontend. Then the backend runs, serving the API and the built frontend.
+# The Supabase settings are entered in Render's dashboard, not written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    buildCommand: pip install uv && uv sync && npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "26"
+      - key: DATABASE_URL
+        sync: false
+      - key: ACCOUNTABLE_TIME_ZONE
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false

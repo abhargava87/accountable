@@ -27,7 +27,7 @@ test('add a deal: the stage sets the probability, and the form asks for what is 
 
 test('search finds the deals of an organization', async ({ page }) => {
   await page.goto('/deals');
-  await page.getByRole('searchbox').fill('acme');
+  await page.getByRole('main').getByRole('searchbox').fill('acme');
   await expect(page.getByRole('row', { name: /Acme line upgrade/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Acme second plant/ })).toBeVisible();
   await expect(page.getByRole('row', { name: /Juniper catering/ })).toHaveCount(0);

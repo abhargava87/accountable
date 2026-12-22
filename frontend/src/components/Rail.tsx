@@ -1,6 +1,5 @@
 import { Building, CircleDollarSign, LayoutDashboard, SquareKanban, Users } from 'lucide-react';
 import { NavLink } from 'react-router';
-import { ThemeToggle } from './ThemeToggle';
 
 // The icons are the ones mockup C draws (lucide names as of 1.93).
 const ITEMS = [
@@ -11,7 +10,8 @@ const ITEMS = [
   { to: '/pipeline', label: 'Pipeline', Icon: SquareKanban },
 ];
 
-// The narrow icon rail. It doesn't expand or collapse (spec 3.6). The theme toggle sits at its foot (spec 2.4).
+// The narrow icon rail. It doesn't expand or collapse, and it has no controls: the theme and sign-out are in the user menu
+// (spec 2.9, 3.6).
 export function Rail() {
   return (
     <aside className="rail" aria-label="Main">
@@ -26,7 +26,6 @@ export function Rail() {
           </NavLink>
         ))}
       </nav>
-      <ThemeToggle />
     </aside>
   );
 }

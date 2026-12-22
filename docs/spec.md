@@ -52,7 +52,7 @@ The choices that shape the product. Each is also stated in the section it points
 | 7 | Six columns on a laptop | Six columns, and the board scrolls sideways. The sidebar doesn't collapse. | 3.6 |
 | 8 | Five accent colors, six stages | The four open stages take Sea Green, Marigold, Coral and Cerulean in order. Won is Midnight, and Lost is a faint Midnight tint. Raspberry means attention: late deals, overdue follow-ups and deletes. | 3.5 |
 | 9 | One command, after setup | One-time setup: Node 26 (24 or later works), uv, one `npm install`, Google Chrome for tests, and the settings in `.env` (2.6). Then `npm run dev` runs `uv sync` and starts both servers. | 2.6, 2.8 |
-| 10 | Migrations | Schema changes are migrations. They run when the app starts, so existing data is kept. `npm run seed` still replaces the data, and it refuses to run against Supabase. | 2.6, 3.2 |
+| 10 | Migrations | Schema changes are migrations. They run when the app starts, so existing data is kept. `npm run seed` still replaces the data, and it refuses to run against any Postgres database. | 2.6, 3.2 |
 | 11 | Visual direction | Mockup C: a Midnight hero panel, large figures, and stage colors as solid blocks. [c-dashboard.html](mockups/c-dashboard.html) and [c-pipeline.html](mockups/c-pipeline.html), with their screenshots, are the visual reference. Mockups A and B stay in `docs/mockups/` for comparison only. | 3.5, 3.6 |
 | 12 | Theme | The theme is chosen in the user menu: Light, Dark or System. Light is the default, and the choice is remembered in the browser. The layout is the same in every theme. | 2.4, 2.9, 3.5, 3.6 |
 | 13 | Contrast in dark mode | WCAG AA: body text needs 4.5:1, and large text and the focus ring need 3:1. Text on Cerulean and Raspberry is black in dark mode, since white fails the 4.5:1 rule on them. | 3.5 |
@@ -62,6 +62,7 @@ The choices that shape the product. Each is also stated in the section it points
 | 17 | One team time zone | "Today", and every date and time, use the team time zone set in `.env`. Each person's browser time zone isn't used. | 2.6, 3.1 |
 | 18 | Search matches names only | The top-bar search matches a record's own name. The table search on each list also matches linked names. | 2.10 |
 | 19 | Data store | The data is in Postgres on Supabase, through SQLAlchemy Core. The local SQLite file isn't moved, and the app no longer uses it. Tests keep their own SQLite files. | 2.6, 3.2 |
+| 20 | Display name | A person is shown by the full name on their Supabase user. If none is set, the part of their email before the @ is used. Initials are the first letters of the first two words of the name. | 2.9 |
 
 ## Index
 

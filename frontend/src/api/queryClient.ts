@@ -1,4 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
+import { isSignedIn, subscribeSession } from '../features/sign-in/session';
 import { ApiError, BackendUnreachableError } from './client';
 import { setBackendDown } from './backendStatus';
 
@@ -11,7 +12,7 @@ function track(error: unknown): void {
 }
 
 export function createQueryClient(): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     queryCache: new QueryCache({
       onError: track,
       onSuccess: () => setBackendDown(false),
@@ -30,4 +31,13 @@ export function createQueryClient(): QueryClient {
       },
     },
   });
+  // Signing in or out clears what was loaded, so the next person never sees the last person's records (spec 2.9).
+  // A refreshed token is the same person, so the loaded data is kept then.
+  let signedIn = isSignedIn();
+  subscribeSession(() => {
+    if (isSignedIn() === signedIn) return;
+    signedIn = isSignedIn();
+    client.clear();
+  });
+  return client;
 }

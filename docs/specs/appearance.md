@@ -8,7 +8,7 @@ The colors for light mode are in [visual-design.md](visual-design.md). The choic
 
 **Appearance** (every page)
 - The theme is chosen in the user menu (2.9): Light, Dark or System. The menu marks the current choice.
-- System follows the device's own light or dark setting.
+- System follows the device's own light or dark setting. When the device's setting changes, the page changes at once.
 - Light mode is the default. The app remembers the choice in this browser, so it's still set after a reload or an app restart.
 - Dark mode changes colors only. When System follows a dark device, it does the same. Charts, dialogs, tooltips, the user menu, the search results and messages follow the mode too, using the colors in 3.5.
 

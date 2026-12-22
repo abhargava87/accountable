@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { SESSION } from '../test/fixtures';
+import { setSession } from '../features/sign-in/session';
 import { isBackendDown, setBackendDown } from './backendStatus';
 import { ApiError, BackendUnreachableError } from './client';
 import { createQueryClient } from './queryClient';
@@ -86,5 +88,29 @@ describe('backend status from requests', () => {
 
     await expect(mutation.execute(undefined)).rejects.toThrow('The database is locked.');
     expect(save).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('the cache and the sign-in', () => {
+  it('clears what was loaded when the person signs out', () => {
+    const client = createQueryClient();
+    client.setQueryData(['organizations'], [{ id: 1 }]);
+    setSession(null);
+    expect(client.getQueryData(['organizations'])).toBeUndefined();
+  });
+
+  it('clears what was loaded when someone signs in', () => {
+    setSession(null);
+    const client = createQueryClient();
+    client.setQueryData(['organizations'], [{ id: 1 }]);
+    setSession(SESSION);
+    expect(client.getQueryData(['organizations'])).toBeUndefined();
+  });
+
+  it('keeps what was loaded when the token is refreshed, since it is still the same person', () => {
+    const client = createQueryClient();
+    client.setQueryData(['organizations'], [{ id: 1 }]);
+    setSession({ ...SESSION, accessToken: 'refreshed' });
+    expect(client.getQueryData(['organizations'])).toEqual([{ id: 1 }]);
   });
 });

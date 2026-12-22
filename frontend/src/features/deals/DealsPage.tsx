@@ -4,7 +4,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Plus } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
-import { useDeals, useDeleteDeal } from '../../api/queries';
+import { useDeals, useDeleteDeal, useTeamTime } from '../../api/queries';
 import type { Deal } from '../../api/types';
 import { ConfirmDelete } from '../../components/ConfirmDelete';
 import { DataTable } from '../../components/DataTable';
@@ -15,7 +15,7 @@ import { SearchBox } from '../../components/SearchBox';
 import { StagePill } from '../../components/StagePill';
 import { isLate } from '../../lib/deals';
 import { errorText } from '../../lib/forms';
-import { formatDate, money, percent, todayIso } from '../../lib/format';
+import { formatDate, money, percent } from '../../lib/format';
 import { DealForm } from './DealForm';
 
 const STAGE_ORDER = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'];
@@ -28,7 +28,7 @@ export function DealsPage() {
   // The form is open while this holds a value: null means adding, a deal means editing it.
   const [form, setForm] = useState<{ deal: Deal | null } | null>(null);
   const [deleting, setDeleting] = useState<Deal | null>(null);
-  const today = todayIso();
+  const { today } = useTeamTime();
 
   const columns: ColumnDef<Deal>[] = [
     { accessorKey: 'name', header: 'Name' },

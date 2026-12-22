@@ -1,6 +1,9 @@
-from fastapi import APIRouter, HTTPException, Response
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Response
 
 from backend import clock
+from backend.auth import Person, current_person
 from backend.db import get_engine
 from backend.rules import create_deal, delete_deal, deal_timeline, move_deal, update_deal
 from backend.schemas import DealIn, DealPatch, MoveIn, field_error
@@ -8,6 +11,7 @@ from backend.tables import contacts, deals, organizations
 from backend.views import deal_rows, one, timeline_out
 
 router = APIRouter(prefix="/api/deals", tags=["deals"])
+SignedIn = Annotated[Person, Depends(current_person)]
 
 
 def _not_found() -> HTTPException:
@@ -42,11 +46,11 @@ def list_deals() -> list[dict]:
 
 
 @router.post("", status_code=201)
-def create_deal_route(body: DealIn) -> dict:
+def create_deal_route(body: DealIn, person: SignedIn) -> dict:
     values = body.model_dump()
     with get_engine().begin() as conn:
         _check_links(conn, values["organization_id"], values["main_contact_id"])
-        new_id = create_deal(conn, values, clock.now())
+        new_id = create_deal(conn, values, clock.now(), by=person.id)
         return _detail(conn, new_id)
 
 
@@ -57,23 +61,23 @@ def get_deal(deal_id: int) -> dict:
 
 
 @router.patch("/{deal_id}")
-def update_deal_route(deal_id: int, body: DealPatch) -> dict:
+def update_deal_route(deal_id: int, body: DealPatch, person: SignedIn) -> dict:
     changes = body.model_dump(exclude_unset=True)
     with get_engine().begin() as conn:
         if one(deal_rows(conn, deals.c.id == deal_id)) is None:
             raise _not_found()
         _check_links(conn, changes.get("organization_id"), changes.get("main_contact_id"))
         if changes:
-            update_deal(conn, deal_id, changes, clock.now())
+            update_deal(conn, deal_id, changes, clock.now(), by=person.id)
         return _detail(conn, deal_id)
 
 
 @router.post("/{deal_id}/move")
-def move_deal_route(deal_id: int, body: MoveIn) -> dict:
+def move_deal_route(deal_id: int, body: MoveIn, person: SignedIn) -> dict:
     with get_engine().begin() as conn:
         if one(deal_rows(conn, deals.c.id == deal_id)) is None:
             raise _not_found()
-        move_deal(conn, deal_id, body.stage, body.position, clock.now())
+        move_deal(conn, deal_id, body.stage, body.position, clock.now(), by=person.id)
         return _detail(conn, deal_id)
 
 

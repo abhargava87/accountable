@@ -5,8 +5,6 @@ import { Timeline } from './Timeline';
 import { entry } from '../../test/fixtures';
 import { renderWithData } from '../../test/renderWithData';
 
-const TODAY = '2026-12-16';
-
 function renderTimeline(entries: ReturnType<typeof entry>[], showDealNames = false) {
   return renderWithData(
     <Timeline
@@ -15,7 +13,6 @@ function renderTimeline(entries: ReturnType<typeof entry>[], showDealNames = fal
       emptyMessage="No activity yet."
       onEdit={vi.fn()}
       onDelete={vi.fn()}
-      today={TODAY}
     />,
   );
 }
@@ -101,5 +98,13 @@ describe('Timeline', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+});
+
+describe('Timeline, who added each entry', () => {
+  it('shows Added by and the name after the time, and nothing when no one is named', () => {
+    renderTimeline([entry({ id: 1, added_by: 'Jane Smith' }), entry({ id: 2, added_by: null })]);
+    expect(screen.getByText('Added by Jane Smith')).toBeInTheDocument();
+    expect(screen.getAllByText(/Added by/)).toHaveLength(1);
   });
 });

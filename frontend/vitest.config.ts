@@ -7,6 +7,11 @@ export default mergeConfig(
     test: {
       environment: 'jsdom',
       setupFiles: ['./src/test/setup.ts'],
+      // Fixed Supabase values, so no test depends on the developer's .env.
+      env: {
+        VITE_SUPABASE_URL: 'https://team.example.test',
+        VITE_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_test',
+      },
       css: false,
       coverage: {
         provider: 'v8',
