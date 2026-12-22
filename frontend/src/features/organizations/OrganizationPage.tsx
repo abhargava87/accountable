@@ -111,7 +111,7 @@ export function OrganizationPage() {
                   </td>
                   <td className="num">{money(deal.value)}</td>
                   <td className="num">{percent(deal.probability)}</td>
-                  <td>{formatDate(deal.close_date)}</td>
+                  <td className="num">{formatDate(deal.close_date)}</td>
                 </tr>
               ))}
             </tbody>

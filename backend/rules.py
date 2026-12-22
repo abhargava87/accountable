@@ -405,28 +405,26 @@ def dashboard(conn: Connection, now: datetime) -> dict:
         )
     ).one()
 
-    monthly_rows = {
-        row.month: row
-        for row in conn.execute(
-            select(
-                func.strftime("%Y-%m", deals.c.close_date).label("month"),
-                func.count(deals.c.id).label("count"),
-                func.coalesce(func.sum(deals.c.value), 0).label("value"),
-            )
-            .where(deals.c.stage == "won", deals.c.close_date >= window_start, deals.c.close_date < window_end)
-            .group_by("month")
+    # Grouped here, not in SQL with a database-specific date function, so the same code runs on SQLite and Postgres.
+    monthly_totals: dict[str, tuple[int, int]] = {}
+    for close_date, value in conn.execute(
+        select(deals.c.close_date, deals.c.value).where(
+            deals.c.stage == "won", deals.c.close_date >= window_start, deals.c.close_date < window_end
         )
-    }
+    ):
+        key = close_date.strftime("%Y-%m")
+        count, total = monthly_totals.get(key, (0, 0))
+        monthly_totals[key] = (count + 1, total + (value or 0))
     monthly = []
     for start in twelve:
         key = start.strftime("%Y-%m")
-        row = monthly_rows.get(key)
+        count, total = monthly_totals.get(key, (0, 0))
         monthly.append(
             {
                 "month": key,
                 "label": start.strftime("%b"),
-                "revenue_won": row.value if row else 0,
-                "deals_won": row.count if row else 0,
+                "revenue_won": total,
+                "deals_won": count,
             }
         )
 

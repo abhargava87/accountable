@@ -131,7 +131,7 @@ describe('OrganizationPage contacts and deals', () => {
     expect(screen.getByText('Proposal')).toBeInTheDocument();
     expect(screen.getByText('$12,500')).toBeInTheDocument();
     expect(screen.getByText('50%')).toBeInTheDocument();
-    expect(screen.getByText('Dec 30, 2026')).toBeInTheDocument();
+    expect(screen.getByText('Dec 30, 2026')).toHaveClass('num');
   });
 
   it('says there are no deals yet when none are linked', async () => {
